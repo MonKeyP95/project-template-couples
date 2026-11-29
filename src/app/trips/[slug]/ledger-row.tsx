@@ -324,6 +324,20 @@ export function LedgerRowEditor({
     })
   }
 
+  function remove() {
+    if (isPending) return
+    if (!confirm("Delete this expense?")) return
+    startTransition(async () => {
+      const result = await deleteExpense(expense.id, tripSlug)
+      if (result.error) {
+        setError(result.error)
+        return
+      }
+      onDone()
+      onSaved?.()
+    })
+  }
+
   return (
     <form
       onSubmit={submit}
@@ -400,6 +414,14 @@ export function LedgerRowEditor({
       ) : null}
 
       <div className="mt-4 flex justify-end gap-2">
+        <button
+          type="button"
+          onClick={remove}
+          disabled={isPending}
+          className="border-0 bg-transparent px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-clay hover:text-foreground"
+        >
+          delete
+        </button>
         <button
           type="button"
           onClick={onDone}
