@@ -14,7 +14,7 @@
   7. A note reminder whose time has passed: opening the stored copy offline does not keep reloading.
   8. One bar of signal: "add" gives up after about 10 s and the item waits instead of spinning.
 
-**Offline on the road, step 1 (installable + opens offline): implemented 2026-11-27 on `feat/offline-installable`; lint + `tsc` clean; `pnpm build` passes; unverified in app.** Spec `docs/superpowers/specs/2026-11-27-offline-on-the-road-design.md`, plan `docs/superpowers/plans/2026-11-27-offline-on-the-road.md`. Manifest (start page on-the-road), icons, `public/sw.js` storing `/on-the-road`, sign-out clears the stored copy (`Clear-Site-Data`). Steps 2 (expense outbox) and 3 (notes/events) follow. In-app checks (Android Chrome):
+**Offline on the road, step 1 (installable + opens offline): implemented 2026-11-27 on `feat/offline-installable`; lint + `tsc` clean; `pnpm build` passes; verified in-app 2026-11-29 (all 7 checks); merged #175.** Spec `docs/superpowers/specs/2026-11-27-offline-on-the-road-design.md`, plan `docs/superpowers/plans/2026-11-27-offline-on-the-road.md`. Manifest (start page on-the-road), icons, `public/sw.js` storing `/on-the-road`, sign-out clears the stored copy (`Clear-Site-Data`). Steps 2 (expense outbox) and 3 (notes/events) follow. In-app checks (Android Chrome):
   1. Preview link: open on-the-road online, then airplane mode, reload: the screen shows (stale data is fine).
   2. Offline, open home or a trip page: "No connection" with a link back to on the road.
   3. After merge, on the live site: Chrome offers "Install app"; the installed icon opens on the on-the-road screen.
