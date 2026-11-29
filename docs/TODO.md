@@ -4,6 +4,11 @@
 
 **Next up: work on the AI itinerary planner** (`itinerary-planner` agent, `src/lib/ai/agents/`). Noted 2026-11-03.
 
+**Delete button in the edit-expense form: implemented 2026-11-29; lint + `tsc` clean; verified in-app 2026-11-29.** A "delete" button sits left of "cancel" in `LedgerRowEditor`; it confirms, calls `deleteExpense`, then closes the form (and the budget box, like a save). In-app checks:
+  1. Budget tab, edit an expense: "delete" shows left of "cancel"; confirming removes the expense and the form closes.
+  2. Cancelling the confirm leaves the expense and the form open.
+  3. Same from the budget box's review detail: deleting a spent line removes it and closes the box.
+
 **Offline on the road, steps 2+3 (outbox for quick expense, note, today event): implemented 2026-11-27 on `feat/offline-outbox` (stacked on step 1); lint + `tsc` clean; `pnpm build` passes; unverified in app.** Each add gets its id on the phone before the first send (`logExpense`/`addNote` take `id`, a repeat is success; `addTodayEvent` skips an identical time+text). A send that fails or takes over 10 s goes to a `localStorage` outbox, listed under its form as "waiting to send" with send now / remove. A page fresh from the network sends the outbox on load, on `online` and on return to the foreground; a stored copy reloads instead. Dates are the phone's today at submit. In-app checks (Android, after step 1 is merged):
   1. Offline, add an expense in EUR: the form clears; it shows under "waiting to send".
   2. Same for a note and a today event (the event list shows even with the add form closed).
