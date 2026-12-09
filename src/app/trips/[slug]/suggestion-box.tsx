@@ -11,6 +11,7 @@ import type { TripSuggestion } from "@/lib/trips/suggestion-types"
 export const SUGGESTION_DRAG_PREFIX = "suggestion:"
 
 function kindLabel(s: TripSuggestion): string {
+  if (s.kind === "own") return "Ours"
   return s.kind === "big" ? "Idea" : "Eat & drink"
 }
 

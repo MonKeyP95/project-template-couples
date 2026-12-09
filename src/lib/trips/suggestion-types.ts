@@ -1,7 +1,8 @@
 // No imports: a plain Node check script loads this file directly.
 
-/** big = an activity worth comparing options for; small = a place to eat or drink. */
-export type SuggestionKind = "big" | "small"
+/** big = an activity worth comparing options for; small = a place to eat or drink;
+ * own = a plan the couple typed in the walk without a day. */
+export type SuggestionKind = "big" | "small" | "own"
 
 export interface SuggestionOption {
   name: string
