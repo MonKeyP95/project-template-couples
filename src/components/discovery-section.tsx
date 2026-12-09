@@ -20,8 +20,6 @@ export type AddTarget =
       days: { id: string; dayDate: string | null; label: string }[]
       /** Location the picked/created day belongs to (for creating a new day). */
       locationId?: string | null
-      /** Title given to a day created when none exist yet. */
-      newDayTitle?: string
       /** Prefill for the "create a day" date input (e.g. the location's start). */
       defaultDate?: string
     }
@@ -107,7 +105,6 @@ export function DiscoverySection({
     let dayDate: string | null
     let dayId: string | null
     let locationId: string | null = null
-    let dayTitle: string | undefined
     if (addTarget.kind === "fixed") {
       dayDate = addTarget.dayDate
       dayId = addTarget.dayId
@@ -117,7 +114,6 @@ export function DiscoverySection({
       dayDate = newDate
       dayId = null
       locationId = addTarget.locationId ?? null
-      dayTitle = addTarget.newDayTitle
     } else {
       const day =
         addTarget.days.find((d) => d.id === selDayId) ?? addTarget.days[0]
@@ -135,7 +131,6 @@ export function DiscoverySection({
       url: s.sourceUrl,
       category: mapDiscoveryCategory(category),
       locationId,
-      dayTitle,
     }).then((result) => {
       if (result.error) {
         setError(result.error)

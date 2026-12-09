@@ -98,7 +98,6 @@ export function PlanningPlaceDoor({
             kind: "select",
             days: dayOptions,
             locationId: location?.id ?? null,
-            newDayTitle: location?.name,
             defaultDate: location?.startDate ?? undefined,
           }}
           buildEventText={(s) => `Dinner · ${s.name}`}
@@ -125,7 +124,6 @@ export function PlanningPlaceDoor({
             kind: "select",
             days: dayOptions,
             locationId: location?.id ?? null,
-            newDayTitle: location?.name,
             defaultDate: location?.startDate ?? undefined,
           }}
           buildEventText={(s) => s.name}
@@ -152,7 +150,6 @@ export function PlanningPlaceDoor({
             kind: "select",
             days: dayOptions,
             locationId: location?.id ?? null,
-            newDayTitle: location?.name,
             defaultDate: location?.startDate ?? undefined,
           }}
           buildEventText={(s) => `Stay · ${s.name}`}
