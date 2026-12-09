@@ -340,13 +340,64 @@ async function applyPlanEdits(
   return { created: { locations: 0, days: added } }
 }
 
+/** A new walk row with no day picked: it waits in the "Our plans" box. */
+function isUndated(entry: PlanEntry): boolean {
+  return !entry.day && !entry.serverId
+}
+
+/** One `own` suggestion row per undated entry, tied to its named place when
+ * the trip has one by that name. */
+async function insertOwnPlans(tripId: string, entries: PlanEntry[]): Promise<{ error?: string }> {
+  if (entries.length === 0) return {}
+  const locations = await getItineraryLocations(tripId)
+  const rows = entries.map((e) => {
+    const key = e.place.trim().toLowerCase()
+    const named = key ? locations.find((l) => l.name.trim().toLowerCase() === key) : undefined
+    return {
+      trip_id: tripId,
+      kind: "own",
+      category: e.category,
+      title: e.subject.trim() || e.category,
+      why: e.when.trim(),
+      day_index: null,
+      location_id: named?.id ?? null,
+    }
+  })
+  const supabase = await createClient()
+  const { error } = await supabase.from("trip_suggestions").insert(rows)
+  return error ? { error: error.message } : {}
+}
+
 /**
  * The guided walk's no-AI terminal action: write exactly what the couple
- * entered, on the days they picked. On a trip with no itinerary this scaffolds
- * one from the places; on a trip that already has one it patches the days that
- * are there (see applyPlanEdits). Works the same with or without dates.
+ * entered, on the days they picked; a new row with no day goes to the
+ * "Our plans" box instead of onto a day.
  */
 export async function applyPlanEntries(input: {
+  tripId: string
+  tripSlug: string
+  places: string[]
+  entries: PlanEntry[]
+  avoid?: string
+  dayCount?: number
+}): Promise<{ error?: string; created?: { locations: number; days: number } }> {
+  const applied = await applyDatedEntries({
+    ...input,
+    entries: input.entries.filter((e) => !isUndated(e)),
+  })
+  if (applied.error) return applied
+  const own = await insertOwnPlans(input.tripId, input.entries.filter(isUndated))
+  if (own.error) return own
+  revalidatePath(`/trips/${input.tripSlug}`)
+  return applied
+}
+
+/**
+ * Write the dated entries. On a trip with no itinerary this scaffolds one from
+ * the places; on a trip that already has one it patches the days that are
+ * there (see applyPlanEdits). Works the same with or without dates.
+ */
+async function applyDatedEntries(input: {
   tripId: string
   tripSlug: string
   places: string[]
@@ -492,8 +543,13 @@ export async function draftAndApplyItinerary(input: {
     await writeFloor(trip),
   )
   // Replace only now, so a failed model call keeps the previous suggestions.
+  // The couple's own plans are not ideas and are never replaced.
   const supabase = await createClient()
-  const { error: delErr } = await supabase.from("trip_suggestions").delete().eq("trip_id", trip.id)
+  const { error: delErr } = await supabase
+    .from("trip_suggestions")
+    .delete()
+    .eq("trip_id", trip.id)
+    .neq("kind", "own")
   if (delErr) return { error: delErr.message }
   if (rows.length > 0) {
     const { error: insErr } = await supabase.from("trip_suggestions").insert(rows)
