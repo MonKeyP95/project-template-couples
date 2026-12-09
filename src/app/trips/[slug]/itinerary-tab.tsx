@@ -146,6 +146,20 @@ interface RealtimeRow {
   created_at: string
 }
 
+/** An own plan as the one option the day's form opens with: just its title,
+ * no price, so saving it never asks about cost. */
+function ownOption(plan: TripSuggestion): SuggestionOption {
+  return {
+    name: plan.title,
+    location: "",
+    priceCents: null,
+    currency: "",
+    priceUnit: "total",
+    url: "",
+    reviews: "",
+  }
+}
+
 /** One-line summary for a collapsed day: the typed sub, else a cheap derived
  * hint from the events (first event text, or "N events"), else "". */
 function daySummary(day: ItineraryDay): string {
@@ -678,7 +692,9 @@ export function ItineraryTab({
   const blankIndexes = new Set(days.filter((d) => !isPlannedRow(d)).map((d) => d.dayIndex))
   const onDaySuggestions = new Map<number, TripSuggestion[]>()
   const boxSuggestions: TripSuggestion[] = []
+  const ownPlans = suggestions.filter((s) => s.kind === "own")
   for (const s of suggestions) {
+    if (s.kind === "own") continue
     const past = active && s.dayIndex !== null && s.dayIndex < todayIndex
     if (s.dayIndex !== null && blankIndexes.has(s.dayIndex) && !past) {
       onDaySuggestions.set(s.dayIndex, [...(onDaySuggestions.get(s.dayIndex) ?? []), s])
@@ -700,6 +716,10 @@ export function ItineraryTab({
   async function startAdd(suggestion: TripSuggestion, dayId: string) {
     const day = days.find((d) => d.id === dayId)
     if (!day || (active && day.dayIndex < todayIndex)) return
+    if (suggestion.kind === "own") {
+      beginForm(suggestion, dayId, ownOption(suggestion))
+      return
+    }
     setLookup({ suggestion, dayId })
     const r = await loadSuggestionOptions(suggestion.id, tripSlug)
     if (!r.options) {
@@ -1365,7 +1385,8 @@ export function ItineraryTab({
                 onDragEnd={onDragEnd}
                 onDragCancel={() => setDragId(null)}
               >
-                <SuggestionBox suggestions={boxSuggestions} tripSlug={tripSlug} />
+                <SuggestionBox title="Our plans" suggestions={ownPlans} tripSlug={tripSlug} />
+                <SuggestionBox title="Suggestions" suggestions={boxSuggestions} tripSlug={tripSlug} />
                 {lookup ? (
                   <SuggestionLookup
                     title={lookup.suggestion.title}
