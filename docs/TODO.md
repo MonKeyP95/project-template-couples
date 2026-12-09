@@ -4,6 +4,17 @@
 
 **Next up: work on the AI itinerary planner** (`itinerary-planner` agent, `src/lib/ai/agents/`). Noted 2026-11-03.
 
+**Created days carry no title: implemented 2026-12-09; lint + `tsc` clean; verified in-app 2026-12-09.** `addTodayEvent` no longer titles a day it creates (was the place name from "Find a place", else "Today"); the `dayTitle`/`newDayTitle` plumbing is gone. The walk already stopped titling days on 2026-11-05 (`0496410`); old titles that repeated their location were cleared by hand with SQL. In-app checks:
+  1. Madeira trip: no day shows "Madeira" as its heading, in the itinerary tab or the side card.
+  2. Find a place on a date with no day yet: the new day has the event and no heading.
+  3. On the road, add an event when today has no day: the road card still reads "Today", and the itinerary shows that day with no heading.
+
+**Itinerary side card shows events: implemented 2026-12-09; lint + `tsc` clean; verified in-app 2026-12-09.** In the desktop right rail, each of the next three days shows its title (or sub), then its first two events (time + text), then "+N more"; a day with nothing is "Free day". In-app checks:
+  1. Desktop trip page on Budget, Packing or Trip folder: the Itinerary card lists up to two events under each upcoming day, with times when set.
+  2. A day with more than two events shows "+N more"; an empty day shows "Free day".
+  3. Long event text truncates on one line; the card doesn't overflow.
+  4. A faint hairline separates the days; none above the first or below the last.
+
 **Delete button in the edit-expense form: implemented 2026-11-29; lint + `tsc` clean; verified in-app 2026-11-29.** A "delete" button sits left of "cancel" in `LedgerRowEditor`; it confirms, calls `deleteExpense`, then closes the form (and the budget box, like a save). In-app checks:
   1. Budget tab, edit an expense: "delete" shows left of "cancel"; confirming removes the expense and the form closes.
   2. Cancelling the confirm leaves the expense and the form open.

@@ -1735,8 +1735,6 @@ export interface AddTodayEventInput {
   category?: string
   /** When creating a day (dayId null), file it under this location. */
   locationId?: string | null
-  /** Title for a created day; defaults to "Today" (the on-the-road caller). */
-  dayTitle?: string
 }
 
 /** Ascending by time; untimed events sort last. Matches the itinerary tab. */
@@ -1834,7 +1832,6 @@ export async function addTodayEvent(
     const { error } = await supabase.from("itinerary_days").insert({
       trip_id: input.tripId,
       day_index: dayIndex,
-      title: input.dayTitle?.trim() || "Today",
       tag: "DAY",
       tone: slugToTone(input.tripSlug),
       events: [newEvent],

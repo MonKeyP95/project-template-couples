@@ -4,7 +4,7 @@ import Link from "next/link"
 import { Bar } from "@/components/together"
 import { moneyRounded } from "@/lib/money"
 import { documentTitle, type TripDocument } from "@/lib/trips/document-types"
-import { daySummary, type ItineraryDay } from "@/lib/trips/itinerary-types"
+import type { ItineraryDay } from "@/lib/trips/itinerary-types"
 import type { TripNote } from "@/lib/trips/note-queries"
 import { isPlannedRow } from "@/lib/trips/outside-days"
 
@@ -123,18 +123,19 @@ export function ItineraryMini({
   return (
     <>
       {locations.length > 0 ? <RouteStrip locations={locations} /> : null}
-      {upcoming.slice(0, 3).map((day) => (
-        <div key={day.id} className="grid grid-cols-[54px_1fr] gap-2 text-[12px]">
-          <span className="pt-px font-mono text-[10px] tracking-[0.08em] text-muted-foreground">
-            {day.dayDate ? `${day.dom} ${day.mon}`.toUpperCase() : `DAY ${day.d}`}
-          </span>
-          <span className="min-w-0 truncate text-foreground">
-            {day.title || daySummary(day) || (
-              <em className="text-muted-foreground">Free day</em>
-            )}
-          </span>
-        </div>
-      ))}
+      <div className="flex flex-col divide-y divide-border/60">
+        {upcoming.slice(0, 3).map((day) => (
+          <div
+            key={day.id}
+            className="grid grid-cols-[54px_1fr] gap-2 py-2 text-[12px] first:pt-0 last:pb-0"
+          >
+            <span className="pt-px font-mono text-[10px] tracking-[0.08em] text-muted-foreground">
+              {day.dayDate ? `${day.dom} ${day.mon}`.toUpperCase() : `DAY ${day.d}`}
+            </span>
+            <MiniDay day={day} />
+          </div>
+        ))}
+      </div>
       {days.length === 0 ? (
         <p className="text-[12px] text-muted-foreground">No days yet</p>
       ) : (
@@ -145,6 +146,31 @@ export function ItineraryMini({
         </p>
       )}
     </>
+  )
+}
+
+const MINI_EVENTS = 2
+
+/** A day's heading (title, else sub) and its first two events. */
+function MiniDay({ day }: { day: ItineraryDay }) {
+  const heading = day.title || day.sub
+  const more = day.events.length - MINI_EVENTS
+  if (!heading && day.events.length === 0) {
+    return <em className="text-muted-foreground">Free day</em>
+  }
+  return (
+    <div className="flex min-w-0 flex-col gap-0.5">
+      {heading ? <span className="truncate text-foreground">{heading}</span> : null}
+      {day.events.slice(0, MINI_EVENTS).map((event, i) => (
+        <span key={i} className="truncate text-[11px] text-muted-foreground">
+          {event.time ? <span className="t-num font-mono text-[10px]">{event.time} </span> : null}
+          {event.text}
+        </span>
+      ))}
+      {more > 0 ? (
+        <span className="text-[11px] text-muted-foreground">+{more} more</span>
+      ) : null}
+    </div>
   )
 }
 
