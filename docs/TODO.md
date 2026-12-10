@@ -11,6 +11,12 @@
   4. Edit the bullets and click away; reload: the edit stayed.
   5. Reload Home/Profile again: no new summaries are written (no AI call).
 
+**Couple profile learning, slice 2 (the couple profile file): implemented 2026-12-10 on `feat/couple-profile` (stacked on `feat/trip-summary`); lint + `tsc` + build clean; no migration; unverified in app.** A "What we've learned" box on Profile: facts counted across every finished trip (`coupleFacts`: places and countries with counts, months, median length/pace/spend/stay, loved things; money in the workspace currency, unconverted trips left out) plus 3-6 AI taste lines (`summarize-profile`, `couple_summaries` category `profile`). The taste lines are rewritten once after an auto-write batch and on a trip's Refresh; Refresh/Discard/edit on the box itself. Slice 3 (suggestions read `buildCoupleProfileMd`) next. In-app checks:
+  1. Profile shows "What we've learned" with places and counts (Lanzarote x3 if true), countries, months, typical trip and spend.
+  2. A few taste lines appear; Refresh rewrites them; Discard brings the previous text back; a hand edit survives a reload.
+  3. Refreshing one trip in History also updates the taste lines.
+  4. A trip in another currency doesn't distort typical spend.
+
 **"Our plans" box for undated walk rows: implemented 2026-12-09 on `feat/our-plans-box`; lint + `tsc` clean; unverified in app. Needs migration `20261209000001_own_suggestions.sql` pasted into the SQL editor first.** A walk row with no day picked becomes a `trip_suggestions` row of kind `own` and waits in an "Our plans" box above Suggestions; dropping it on a day opens that day's form prefilled, and saving removes the card. In-app checks:
   1. New trip, walk with "Nice hike" and no day: day 1 stays empty, the hike sits in "Our plans".
   2. Drag it onto day 3: the day's form opens prefilled; save; the event is on day 3 and the card is gone.

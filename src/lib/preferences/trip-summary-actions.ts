@@ -6,6 +6,7 @@ import { summarizeTrip } from "@/lib/ai/claude"
 import { createClient } from "@/lib/supabase/server"
 import { listTripsForWorkspace, type TripListItem } from "@/lib/trips/list-queries"
 import { getCurrentWorkspace } from "@/lib/workspace/queries"
+import { writeCoupleProfile } from "./couple-profile-write"
 import { gatherTripTasteSignals } from "./couple-summary-queries"
 import type { LearnedCategory } from "./couple-summary-types"
 import { factsLine, hasSignal, tripFacts } from "./trip-facts"
@@ -74,7 +75,10 @@ export async function ensureTripSummaries(): Promise<{ written: number }> {
       written++
     }
   } catch {}
-  if (written) revalidatePath("/profile")
+  if (written) {
+    await writeCoupleProfile().catch(() => {})
+    revalidatePath("/profile")
+  }
   return { written }
 }
 
@@ -84,6 +88,7 @@ export async function refreshTripLearning(tripId: string): Promise<{ error?: str
   if (!trip) return { error: "Trip not found." }
   try {
     await writeTripLearning(trip)
+    await writeCoupleProfile()
   } catch {
     return { error: "Couldn't reach the assistant." }
   }
