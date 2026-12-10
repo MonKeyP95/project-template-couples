@@ -42,7 +42,9 @@ function toCurrency(
 }
 
 /** Facts across every finished trip, money in the workspace currency. */
-export async function loadCoupleFacts(workspace: CurrentWorkspace): Promise<CoupleFacts> {
+export async function loadCoupleFacts(
+  workspace: Pick<CurrentWorkspace, "id" | "currency">,
+): Promise<CoupleFacts> {
   const trips = await pastTrips(workspace.id)
   const foreign = trips.some((t) => t.homeCurrency !== workspace.currency)
   const rates = foreign ? await getRates(workspace.currency) : null
