@@ -17,6 +17,11 @@
   3. Refreshing one trip in History also updates the taste lines.
   4. A trip in another currency doesn't distort typical spend.
 
+**Couple profile learning, slice 3 (suggestions read the file): implemented 2026-12-10 on `feat/profile-in-suggestions` (stacked on `feat/couple-profile`); lint + `tsc` + build clean; no migration; unverified in app.** `buildProfileBlock` appends the couple profile file (facts + taste lines, framed as "known, not a preference to repeat") once a trip has finished, so chat, planner, suggestions, budget, dispatch and home ideas all read it. Home ideas drop the per-trip category texts and the stay/transport summaries and get one line: places they already know, look further. Prompts otherwise unchanged. In-app checks:
+  1. Home trip ideas still feel like today's, and don't offer places you've been or their obvious neighbours.
+  2. Chat and in-trip suggestions still suggest places in the trip's own destination.
+  3. Profile's "What we've learned" box says the AI reads it.
+
 **"Our plans" box for undated walk rows: implemented 2026-12-09 on `feat/our-plans-box`; lint + `tsc` clean; unverified in app. Needs migration `20261209000001_own_suggestions.sql` pasted into the SQL editor first.** A walk row with no day picked becomes a `trip_suggestions` row of kind `own` and waits in an "Our plans" box above Suggestions; dropping it on a day opens that day's form prefilled, and saving removes the card. In-app checks:
   1. New trip, walk with "Nice hike" and no day: day 1 stays empty, the hike sits in "Our plans".
   2. Drag it onto day 3: the day's form opens prefilled; save; the event is on day 3 and the card is gone.

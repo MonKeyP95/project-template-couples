@@ -250,27 +250,3 @@ export async function gatherTripTasteSignals(
   ])
   return [...rated, ...planned, ...wanted, ...used]
 }
-
-export interface TripSummary {
-  summaryMd: string
-  signalCountAtGeneration: number
-}
-
-/** The stored per-trip summary for a category, or empty defaults when none. */
-export async function getTripSummary(
-  tripId: string,
-  category: LearnedCategory,
-): Promise<TripSummary> {
-  const supabase = await createClient()
-  const { data } = await supabase
-    .from("trip_summaries")
-    .select("summary_md, signal_count_at_generation")
-    .eq("trip_id", tripId)
-    .eq("category", category)
-    .maybeSingle()
-  if (!data) return { summaryMd: "", signalCountAtGeneration: 0 }
-  return {
-    summaryMd: data.summary_md ?? "",
-    signalCountAtGeneration: data.signal_count_at_generation ?? 0,
-  }
-}
