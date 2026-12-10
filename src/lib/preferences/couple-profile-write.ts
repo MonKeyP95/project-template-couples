@@ -16,7 +16,7 @@ import {
 export async function writeCoupleProfile(): Promise<void> {
   const workspace = await getCurrentWorkspace()
   if (!workspace) return
-  const trips = await getTripLines(workspace)
+  const trips = await getTripLines(workspace.id)
   if (trips.length === 0) return
   const current = await getCoupleProfile(workspace.id)
   const summaryMd = await summarizeProfile({

@@ -72,9 +72,9 @@ export async function getCoupleProfile(
 
 /** Finished trips' stored AI lines, newest first, empty ones left out. */
 export async function getTripLines(
-  workspace: CurrentWorkspace,
+  workspaceId: string,
 ): Promise<{ tripName: string; summaryMd: string }[]> {
-  const trips = await pastTrips(workspace.id)
+  const trips = await pastTrips(workspaceId)
   const lines = await Promise.all(
     trips.map(async (t) => ({
       tripName: t.name,
