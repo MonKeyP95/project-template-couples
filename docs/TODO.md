@@ -4,6 +4,13 @@
 
 **Next up: work on the AI itinerary planner** (`itinerary-planner` agent, `src/lib/ai/agents/`). Noted 2026-11-03.
 
+**Likes store, slice 2 (per-trip call emits likes): implemented 2026-12-10 on `feat/likes-learned`; lint + `tsc` + build clean; migration `20261210000003_likes_learned_at.sql` not yet applied; unverified in app.** `summarize-trip` answers through a forced `record_trip_learning` tool with its bullets and the trip's likes (only ones backed by a 4+ rating or a real booking), reusing existing like names. `writeTripLearning` replaces that trip's like rows, then writes the summary with `likes_learned_at`; trips without it are relearned once on the next /profile visit. Slice 3 (drop summarize-taste) next. In-app checks:
+  1. Open /profile once. Within a minute, learned likes appear as chips with trip counts (a repeat activity shows "2 trips").
+  2. History: each past trip's summary bullets still read as before.
+  3. Delete a learned like, then refresh that trip's summary in History. The like comes back with its count.
+  4. Reload /profile again: no second round of `summarize-trip` calls in the server log.
+  5. Typed likes from slice 1 are still there after the relearn.
+
 **Likes store, slice 1 (table + typed likes): implemented 2026-12-10 on `feat/likes-store`; lint + `tsc` + build clean; migration `20261210000002_likes.sql` applied 2026-12-10; verified in-app 2026-12-10.** New `likes` table, one row per sighting (no trip = typed); `cuisines`/`activities` copied in and no longer read. /profile "What we like" shows chips with add/remove in all four categories; `buildProfileBlock` and discover read likes. Slices 2 (per-trip call emits likes) and 3 (drop summarize-taste) next; spec `docs/superpowers/specs/2026-12-10-likes-store-design.md`. In-app checks:
   1. /profile -> What we like: "italian" under Food and "diving" under Activities as chips.
   2. Add "snorkelling" under Activities; it shows and survives reload. Add "Snorkelling": no second chip.
