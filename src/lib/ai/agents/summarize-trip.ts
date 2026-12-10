@@ -1,21 +1,56 @@
 import "server-only"
-import { runAgent, joinText, type AgentDescriptor } from "../runtime"
-import type { TasteSignal } from "@/lib/preferences/couple-summary-types"
+import type Anthropic from "@anthropic-ai/sdk"
+import { runAgent, type AgentDescriptor } from "../runtime"
+import type { LearnedCategory, TasteSignal } from "@/lib/preferences/couple-summary-types"
+import { cleanLearnedLikes, type LearnedLike } from "@/lib/preferences/likes-types"
 import { signalToLine } from "./summarize-taste"
 
 /**
  * The per-trip summary AI: one call per finished trip. Reads the trip's
  * counted facts and its signals across food, activities, stays and transport,
- * and writes a few lines on what this trip teaches about the couple. The facts
- * themselves are never rewritten here. Edit `buildInput` to change it.
+ * and returns a few lines on what this trip teaches about the couple plus the
+ * likes it shows, through record_trip_learning. The facts themselves are never
+ * rewritten here. Edit `tripPrompt` to change it.
  */
 
 export interface SummarizeTripInput {
   tripName: string
   facts: string
-  signals: TasteSignal[]
+  signals: Partial<Record<LearnedCategory, TasteSignal[]>>
   /** The current summary, which may hold the couple's own edits. */
   currentMd: string
+  /** Existing like names in the workspace, by category, to reuse. */
+  likeNames: Partial<Record<LearnedCategory, string[]>>
+}
+
+export interface TripLearning {
+  bulletsMd: string
+  likes: LearnedLike[]
+}
+
+const HEADING: Record<LearnedCategory, string> = {
+  food: "Food",
+  activity: "Activities",
+  accommodation: "Places to stay",
+  transport: "Getting around",
+}
+
+function signalsBlock(signals: SummarizeTripInput["signals"]): string {
+  const blocks = (Object.keys(HEADING) as LearnedCategory[])
+    .filter((c) => signals[c]?.length)
+    .map((c) => `${HEADING[c]}:\n${signals[c]!.map(signalToLine).join("\n")}`)
+  return blocks.join("\n\n") || "- nothing logged"
+}
+
+function likeNamesBlock(names: SummarizeTripInput["likeNames"]): string {
+  const lines = (Object.keys(HEADING) as LearnedCategory[])
+    .filter((c) => names[c]?.length)
+    .map((c) => `- ${c}: ${names[c]!.join(", ")}`)
+  if (!lines.length) return "They have no likes recorded yet."
+  return (
+    `Their likes so far:\n${lines.join("\n")}\n` +
+    `When a like you find means the same as one of these, use that exact name.`
+  )
 }
 
 function tripPrompt(input: SummarizeTripInput): string {
@@ -26,26 +61,41 @@ function tripPrompt(input: SummarizeTripInput): string {
   return (
     `A couple finished a trip: ${input.tripName}.\n` +
     `Counted facts: ${input.facts}\n\n` +
-    `What they rated, planned, wanted and paid for:\n` +
-    `${input.signals.map(signalToLine).join("\n") || "- nothing logged"}\n\n` +
+    `What they rated, planned, wanted and paid for:\n\n` +
+    `${signalsBlock(input.signals)}\n\n` +
     `${current}\n\n` +
+    `${likeNamesBlock(input.likeNames)}\n\n` +
     `Write 2 to 4 short markdown bullets on what this trip teaches about the ` +
     `couple as travellers: their taste, their pace, how they like to stay and ` +
     `get around, and anything worth doing differently. Don't repeat the facts ` +
     `as numbers; interpret them. Weight ratings and real bookings above plans ` +
-    `and wishes. Return only the bullets.`
+    `and wishes. Also list the things they clearly liked on this trip: only ` +
+    `ones backed by a rating of 4 or more or by a real booking, never by a ` +
+    `plan or wish alone. Return the record_trip_learning tool.`
   )
 }
 
-const summarizeTripAgent: AgentDescriptor<SummarizeTripInput, string> = {
+type Raw = { bullets?: string; likes?: { category?: string; name?: string; place?: string }[] }
+
+const summarizeTripAgent: AgentDescriptor<SummarizeTripInput, TripLearning> = {
   name: "summarize-trip",
   model: "claude-haiku-5-5",
-  maxTokens: 1024,
+  maxTokens: 2048,
+  tools: ["record_trip_learning"],
+  toolChoice: { type: "tool", name: "record_trip_learning" },
   mcpServers: [],
   buildInput: (input) => tripPrompt(input),
-  parseOutput: (message) => joinText(message),
+  parseOutput: (message) => {
+    const block = message.content.find(
+      (b): b is Anthropic.ToolUseBlock =>
+        b.type === "tool_use" && b.name === "record_trip_learning",
+    )
+    if (!block) throw new Error("No trip learning returned")
+    const raw = block.input as Raw
+    return { bulletsMd: (raw.bullets ?? "").trim(), likes: cleanLearnedLikes(raw.likes ?? []) }
+  },
 }
 
-export function summarizeTrip(input: SummarizeTripInput): Promise<string> {
+export function summarizeTrip(input: SummarizeTripInput): Promise<TripLearning> {
   return runAgent(summarizeTripAgent, input)
 }
