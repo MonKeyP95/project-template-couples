@@ -2,7 +2,6 @@
 
 import { draftBudgetFill } from "@/lib/ai/claude"
 import { buildAssistantContext } from "@/lib/ai/assistant-context"
-import { getDiningPreferences } from "@/lib/preferences/dining-queries"
 import { getTripBySlug } from "@/lib/trips/queries"
 import { getCurrentWorkspace } from "@/lib/workspace/queries"
 import { dayCountInclusive } from "@/lib/trips/budget-history-types"
@@ -84,13 +83,11 @@ export async function draftAndFillBudget(input: {
       workspace.id,
       trip.id,
     )
-    const prefs = await getDiningPreferences(workspace.id)
 
     const fill = await draftBudgetFill({
       destination: trip.country ?? trip.name,
       tripDays: dayCountInclusive(trip.startDate, trip.endDate ?? trip.startDate),
       memberCount: input.memberCount,
-      budgetBand: prefs.budgetBand,
       // Budget lines are home amounts, so the model must price in that unit.
       currency: trip.homeCurrency,
       profileBlock,

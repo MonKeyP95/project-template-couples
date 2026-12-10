@@ -11,7 +11,7 @@ const PLACEHOLDER: Record<LearnedCategory, string> = {
   transport: "Add a way to get around (e.g. scooter)",
 }
 
-/** One category's likes as removable chips, plus an add field. */
+/** One category's likes as a removable bulleted list, plus an add field. */
 export function LikeChips({
   category,
   likes,
@@ -22,10 +22,10 @@ export function LikeChips({
   return (
     <div className="flex flex-col gap-3">
       {likes.length ? (
-        <ul className="flex flex-wrap gap-2">
+        <ul className="list-disc pl-5 text-sm marker:text-muted-foreground">
           {likes.map((like) => (
             <li key={like.name}>
-              <LikeChip category={category} like={like} />
+              <LikeRow category={category} like={like} />
             </li>
           ))}
         </ul>
@@ -41,12 +41,9 @@ export function LikeChips({
   )
 }
 
-function LikeChip({ category, like }: { category: LearnedCategory; like: Like }) {
+function LikeRow({ category, like }: { category: LearnedCategory; like: Like }) {
   return (
-    <form
-      action={deleteLike}
-      className="flex items-center gap-1 rounded-full border border-border py-1 pl-3 pr-1 text-sm"
-    >
+    <form action={deleteLike} className="flex items-center gap-1">
       <input type="hidden" name="category" value={category} />
       <input type="hidden" name="name" value={like.name} />
       <span>{like.name}</span>

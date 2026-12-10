@@ -4,6 +4,13 @@
 
 **Next up: work on the AI itinerary planner** (`itinerary-planner` agent, `src/lib/ai/agents/`). Noted 2026-11-03.
 
+**Likes as a list, Food form removed: implemented 2026-12-10 on `feat/likes-list-view`; lint + `tsc` clean; merged #193; verified in-app 2026-12-10.** "What we like" now shows each category's likes as a bulleted list (trip count and × kept) instead of pills. The Food budget/vibe/dietary form is gone, and the AI no longer reads `dining_preferences` (discover, `buildProfileBlock`, budget planner); `dining-actions/queries/types.ts` deleted. The table stays in the DB, unused. Stay search keeps its own per-search price band.
+  1. /profile → What we like: likes show as a bulleted list, one per line, with "· N trips" where learned.
+  2. × on a row removes it; Add still adds a row.
+  3. Food has no Budget select, no Vibe or Dietary fields, and no "Save food" button.
+  4. Food and activity suggestions from the discovery door still return results; a stay search with a price band still respects it.
+  5. The budget planner's "fill prices" still fills lines.
+
 **Likes store, slice 3 (drop summarize-taste): implemented 2026-12-10 on `feat/likes-drop-summarize-taste`; lint + `tsc` + build clean; no migration; merged #191; verified in-app 2026-12-10.** Deleted the `summarize-taste` agent, `couple-summary-actions.ts` and `LearnedSummary`; `signalToLine` moved into `summarize-trip.ts`; the workspace-wide signal gatherers and the staleness/floor helpers are gone. "What we like" shows only chips (plus Food's settings form). `buildProfileBlock` no longer adds "Learned about their ... taste" lines; discover's `learned` line is now that category's learned likes (`likesLine`, trip count > 0). `couple_summaries` is still read only for the `profile` row (couple profile taste lines).
   1. /profile → What we like: no "What we've learned" textareas; chips still there.
   2. Accommodation/Transport with no likes show "Nothing learned yet"; once a like exists the line is gone.
