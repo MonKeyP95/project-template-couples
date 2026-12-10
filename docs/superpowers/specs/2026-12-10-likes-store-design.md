@@ -108,9 +108,12 @@ create unique index if not exists likes_one_per_trip
   - Consequence: refreshing a trip can bring back a like the couple deleted.
     This is consistent with the decision above and accepted.
 - **Which signals feed it:** the same ones `summarize-trip` reads today
-  (rated, planned, wanted, used). The prompt asks for likes backed by ratings
-  of 4 or more, or by real bookings, not by plans or wishes alone. That keeps
-  "wanted" from turning into "liked".
+  (rated, planned, wanted, used). Every thing they did on the finished trip
+  is a like: planned, booked or rated, whatever the rating (a rating judges
+  the place, not the activity: a bad surf spot still means they surf).
+  Only-wanted is left out, which keeps "wanted" from turning into "liked". (Changed
+  2026-12-10 from "rated 4+ or booked": the couple wants every activity they
+  did, not only rated ones.)
 
 ## Backfill
 

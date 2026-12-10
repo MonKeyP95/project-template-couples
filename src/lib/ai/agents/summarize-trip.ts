@@ -69,9 +69,11 @@ function tripPrompt(input: SummarizeTripInput): string {
     `couple as travellers: their taste, their pace, how they like to stay and ` +
     `get around, and anything worth doing differently. Don't repeat the facts ` +
     `as numbers; interpret them. Weight ratings and real bookings above plans ` +
-    `and wishes. Also list the things they clearly liked on this trip: only ` +
-    `ones backed by a rating of 4 or more or by a real booking, never by a ` +
-    `plan or wish alone. Return the record_trip_learning tool.`
+    `and wishes. Also list every thing they did on this trip as a like: ` +
+    `anything planned, booked or rated (the trip is over, so a plan was ` +
+    `done). A rating judges the place, not the thing: a low-rated surf spot ` +
+    `still means they surf, so name the generic thing. Leave out only what ` +
+    `was wanted and never done. Return the record_trip_learning tool.`
   )
 }
 
