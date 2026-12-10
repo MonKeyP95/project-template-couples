@@ -2,6 +2,8 @@ import { buildCoupleProfileMd } from "@/lib/preferences/couple-facts"
 import { getCoupleProfile, loadCoupleFacts } from "@/lib/preferences/couple-profile-queries"
 import { getCoupleSummary } from "@/lib/preferences/couple-summary-queries"
 import { getDiningPreferences } from "@/lib/preferences/dining-queries"
+import { getLikes } from "@/lib/preferences/likes-queries"
+import { LIKE_CATEGORIES, LIKE_LABEL, likesLine } from "@/lib/preferences/likes-types"
 import { getTripExpenseCategories } from "@/lib/trips/expense-queries"
 import { getTripProfile } from "@/lib/trips/queries"
 import { createClient } from "@/lib/supabase/server"
@@ -49,11 +51,13 @@ export async function buildProfileBlock(
   const dining = await getDiningPreferences(workspaceId)
   if (dining.budgetBand !== "any")
     parts.push(`Dining budget: ${dining.budgetBand}.`)
-  if (dining.cuisines.length)
-    parts.push(`Cuisines they like: ${dining.cuisines.join(", ")}.`)
   if (dining.dietary.length) parts.push(`Dietary: ${dining.dietary.join(", ")}.`)
-  if (dining.activities.length)
-    parts.push(`Activities they love: ${dining.activities.join(", ")}.`)
+
+  const likes = await getLikes(workspaceId)
+  for (const category of LIKE_CATEGORIES) {
+    const list = likes.filter((l) => l.category === category)
+    if (list.length) parts.push(`${LIKE_LABEL[category]}: ${likesLine(list)}.`)
+  }
 
   const food = await getCoupleSummary(workspaceId, "food")
   if (food.summaryMd.trim())
