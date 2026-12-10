@@ -77,12 +77,13 @@ function tripPrompt(input: SummarizeTripInput): string {
 
 type Raw = { bullets?: string; likes?: { category?: string; name?: string; place?: string }[] }
 
+// No toolChoice: Haiku 5.5 rejects a forced tool choice (see suggestion.ts);
+// the prompt asks for the tool. maxTokens leaves room for thinking.
 const summarizeTripAgent: AgentDescriptor<SummarizeTripInput, TripLearning> = {
   name: "summarize-trip",
   model: "claude-haiku-5-5",
-  maxTokens: 2048,
+  maxTokens: 6000,
   tools: ["record_trip_learning"],
-  toolChoice: { type: "tool", name: "record_trip_learning" },
   mcpServers: [],
   buildInput: (input) => tripPrompt(input),
   parseOutput: (message) => {
