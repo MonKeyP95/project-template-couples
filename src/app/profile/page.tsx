@@ -11,6 +11,7 @@ import { getCurrentWorkspace } from "@/lib/workspace/queries"
 import { listTripsForWorkspace } from "@/lib/trips/list-queries"
 import { AboutBox } from "./about-box"
 import { LikesBox } from "./likes-box"
+import { EnsureTripSummaries } from "@/components/ensure-trip-summaries"
 import { HistoryBox } from "./history-box"
 import { BasicsBox } from "./basics-box"
 
@@ -57,6 +58,7 @@ export default async function ProfilePage() {
             </div>
             <div className="flex flex-col gap-5">
               <HistoryBox workspace={workspace} buckets={buckets} />
+              <EnsureTripSummaries />
             </div>
           </div>
         </div>

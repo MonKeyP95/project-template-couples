@@ -4,6 +4,13 @@
 
 **Next up: work on the AI itinerary planner** (`itinerary-planner` agent, `src/lib/ai/agents/`). Noted 2026-11-03.
 
+**Couple profile learning, slice 1 (per-trip summary): implemented 2026-12-10 on `feat/trip-summary`; lint + `tsc` + build clean; migration `20261210000001_summary_previous.sql` applied; unverified in app.** Every finished trip gets one summary (counted facts + 2-4 AI lines, one `summarize-trip` call), written on the first Home/Profile visit after it ends, regardless of AI mode; Refresh rewrites (old text to `previous_md`), Discard brings it back, edits save on blur. Replaces the four per-category blocks in History. Slices 2 (couple profile file) and 3 (suggestions read it) next; spec `docs/superpowers/specs/2026-12-10-couple-profile-learning-design.md`. In-app checks:
+  1. Open Home or Profile: every finished trip gets a summary once (Profile > History shows a facts line and a few bullets).
+  2. Facts look right for a trip you know (places, month, days, things a day, spend/day, stay/night, loved).
+  3. Refresh rewrites the bullets; Discard brings the previous ones back.
+  4. Edit the bullets and click away; reload: the edit stayed.
+  5. Reload Home/Profile again: no new summaries are written (no AI call).
+
 **"Our plans" box for undated walk rows: implemented 2026-12-09 on `feat/our-plans-box`; lint + `tsc` clean; unverified in app. Needs migration `20261209000001_own_suggestions.sql` pasted into the SQL editor first.** A walk row with no day picked becomes a `trip_suggestions` row of kind `own` and waits in an "Our plans" box above Suggestions; dropping it on a day opens that day's form prefilled, and saving removes the card. In-app checks:
   1. New trip, walk with "Nice hike" and no day: day 1 stays empty, the hike sits in "Our plans".
   2. Drag it onto day 3: the day's form opens prefilled; save; the event is on day 3 and the card is gone.

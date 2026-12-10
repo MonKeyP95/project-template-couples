@@ -16,6 +16,7 @@ import {
   SignOutButton,
   buildNavDestinations,
 } from "@/components/app-nav"
+import { EnsureTripSummaries } from "@/components/ensure-trip-summaries"
 import { WorkspaceSwitcher } from "@/components/workspace-switcher"
 import { createClient } from "@/lib/supabase/server"
 import { getTheme } from "@/lib/theme"
@@ -191,6 +192,7 @@ export default async function HomePage() {
       <div className="mt-5 grid gap-3 md:mt-10 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:items-start">
         <NewBox />
         <IdeasLine pills={pills} earlier={earlier} />
+        <EnsureTripSummaries />
       </div>
 
       {youOnly && noTripsYet ? (

@@ -1,26 +1,18 @@
 import { BoxCard, BoxSection } from "@/components/collapsible-box"
 import { ShareTripDialog } from "@/components/share-trip-dialog"
 import { formatDateRange } from "@/app/home/trip-cards"
-import { getTripLearnedBlocks } from "@/lib/preferences/couple-summary-queries"
-import type { LearnedCategory } from "@/lib/preferences/couple-summary-types"
-import { isAiEnabled } from "@/lib/ai/ai-mode"
+import { factsLine, tripFacts } from "@/lib/preferences/trip-facts"
+import { getTripLearning, loadFactsInput } from "@/lib/preferences/trip-summary-queries"
 import { getProfileBudgetData } from "@/lib/trips/budget-history-queries"
 import { getTripJournal } from "@/lib/journal/journal-queries"
 import { getTripShareState } from "@/lib/trips/shared-trip-queries"
 import type { TripBuckets } from "@/lib/trips/list-queries"
 import type { CurrentWorkspace } from "@/lib/workspace/queries"
 import { BudgetHistory } from "./budget-history"
-import { LearnedSummary } from "./learned-summary"
 import { ProfileBox } from "./profile-box"
 import { TripBudget } from "./trip-budget"
 import { TripJournal } from "./trip-journal"
-
-const CATEGORY_LABEL: Record<LearnedCategory, string> = {
-  food: "Food",
-  activity: "Activities",
-  accommodation: "Accommodation",
-  transport: "Transport",
-}
+import { TripLearning } from "./trip-learning"
 
 /** Every started trip: what was learned, the journal, the spend, and sharing. */
 export async function HistoryBox({
@@ -30,7 +22,6 @@ export async function HistoryBox({
   workspace: CurrentWorkspace
   buckets: TripBuckets
 }) {
-  const aiOn = await isAiEnabled()
   const startedTrips = [...buckets.now, ...buckets.past]
   const pastTripIds = new Set(buckets.past.map((t) => t.id))
   const memberIds = workspace.members.map((m) => m.user_id)
@@ -46,21 +37,28 @@ export async function HistoryBox({
   const journalByTrip = new Map(
     journals.filter((j) => !j.record.isEmpty).map((j) => [j.tripId, j.record]),
   )
-  const tripBlocks = (
-    await Promise.all(
-      buckets.past.map(async (trip) => ({
-        trip,
-        blocks: await getTripLearnedBlocks(trip.id),
-      })),
-    )
-  ).filter((tb) => tb.blocks.length > 0)
+  const learnings = await Promise.all(
+    buckets.past.flatMap(({ startDate, endDate, ...trip }) =>
+      startDate && endDate
+        ? [
+            (async () => ({
+              tripId: trip.id,
+              facts: factsLine(
+                tripFacts(await loadFactsInput({ ...trip, startDate, endDate })),
+              ),
+              stored: await getTripLearning(trip.id),
+            }))(),
+          ]
+        : [],
+    ),
+  )
+  const learningByTrip = new Map(learnings.map((l) => [l.tripId, l]))
 
   const {
     history: budgetHistory,
     summaries: budgetSummaries,
     convertedTripCount,
   } = await getProfileBudgetData(startedTrips, workspace.currency)
-  const tasteByTrip = new Map(tripBlocks.map((tb) => [tb.trip.id, tb.blocks]))
   const budgetByTrip = new Map(
     budgetSummaries
       .filter((s) => pastTripIds.has(s.tripId))
@@ -70,13 +68,13 @@ export async function HistoryBox({
     startedTrips
       .filter(
         (t) =>
-          tasteByTrip.has(t.id) ||
+          learningByTrip.has(t.id) ||
           budgetByTrip.has(t.id) ||
           journalByTrip.has(t.id),
       )
       .map(async (t) => ({
         trip: t,
-        blocks: tasteByTrip.get(t.id) ?? [],
+        learning: learningByTrip.get(t.id) ?? null,
         budget: budgetByTrip.get(t.id) ?? null,
         journal: journalByTrip.get(t.id) ?? null,
         share: await getTripShareState(t.id),
@@ -87,7 +85,7 @@ export async function HistoryBox({
     <ProfileBox title="History">
       {byTripRows.length > 0 ? (
         <BoxCard>
-          {byTripRows.map(({ trip, blocks, budget, journal, share }, i) => (
+          {byTripRows.map(({ trip, learning, budget, journal, share }, i) => (
             <BoxSection
               key={trip.id}
               defaultOpen={i === 0}
@@ -109,22 +107,16 @@ export async function HistoryBox({
                     initialToken={share.shareToken}
                   />
                 </div>
-                {blocks.map((b) => (
-                  <div key={b.category}>
-                    <p className="mt-4 font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-                      {CATEGORY_LABEL[b.category]}
-                    </p>
-                    <LearnedSummary
-                      category={b.category}
-                      summaryMd={b.summaryMd}
-                      ratingCount={b.signalCount}
-                      countAtGeneration={b.countAtGeneration}
-                      aiOn={aiOn}
-                      tripId={trip.id}
-                    />
-                  </div>
-                ))}
-                {journal && !(pastTripIds.has(trip.id) && blocks.length > 0) ? (
+                {learning ? (
+                  <TripLearning
+                    key={learning.stored?.summaryMd ?? ""}
+                    tripId={trip.id}
+                    facts={learning.facts}
+                    summaryMd={learning.stored?.summaryMd ?? ""}
+                    written={learning.stored !== null}
+                  />
+                ) : null}
+                {journal && !(pastTripIds.has(trip.id) && learning?.stored?.summaryMd) ? (
                   <TripJournal
                     record={journal}
                     memberNames={memberNames}

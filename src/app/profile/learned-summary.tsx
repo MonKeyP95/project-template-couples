@@ -10,8 +10,6 @@ import {
 import {
   refreshCoupleSummary,
   saveCoupleSummary,
-  refreshTripSummary,
-  saveTripSummary,
 } from "@/lib/preferences/couple-summary-actions"
 
 /** The "What we've learned" block for one category on the couple profile. Shows
@@ -23,14 +21,12 @@ export function LearnedSummary({
   ratingCount,
   countAtGeneration,
   aiOn,
-  tripId,
 }: {
   category: LearnedCategory
   summaryMd: string
   ratingCount: number
   countAtGeneration: number
   aiOn: boolean
-  tripId?: string
 }) {
   const [text, setText] = React.useState(summaryMd)
   const [busy, setBusy] = React.useState(false)
@@ -43,29 +39,22 @@ export function LearnedSummary({
 
   const refresh = React.useCallback(async () => {
     setBusy(true)
-    const res = tripId
-      ? await refreshTripSummary(tripId, category)
-      : await refreshCoupleSummary(category)
+    const res = await refreshCoupleSummary(category)
     if (res.summaryMd !== undefined) setText(res.summaryMd)
     setBusy(false)
-  }, [category, tripId])
+  }, [category])
 
-  // Per-trip blocks (closed trips) auto-generate only on first view — when there
-  // is no summary yet — then stay put; a redo is manual via Refresh. The general
-  // sections keep drift-based auto-refresh (Slice 3 rewires them).
-  const autoFire = tripId ? summaryMd.trim() === "" : stale
   const started = React.useRef(false)
   React.useEffect(() => {
-    if (autoFire && aiOn && !started.current) {
+    if (stale && aiOn && !started.current) {
       started.current = true
       void refresh()
     }
-  }, [autoFire, aiOn, refresh])
+  }, [stale, aiOn, refresh])
 
   async function save() {
     setBusy(true)
-    if (tripId) await saveTripSummary(tripId, category, text)
-    else await saveCoupleSummary(category, text)
+    await saveCoupleSummary(category, text)
     setBusy(false)
   }
 
