@@ -3,7 +3,6 @@ import { NextResponse } from "next/server"
 import { discover } from "@/lib/ai/claude"
 import { isAiEnabled } from "@/lib/ai/ai-mode"
 import { getCurrentWorkspace } from "@/lib/workspace/queries"
-import { getDiningPreferences } from "@/lib/preferences/dining-queries"
 import { getLikes } from "@/lib/preferences/likes-queries"
 import { likesLine } from "@/lib/preferences/likes-types"
 import { getTripProfile } from "@/lib/trips/queries"
@@ -19,7 +18,7 @@ import type { LearnedCategory } from "@/lib/preferences/couple-summary-types"
 // cited shortlist for a category. AI-mode-gated (the `ai` cookie) and auth-gated
 // (the proxy requires a session). The body carries what a door knows —
 // category + destination + when + optional tripId + the in-the-moment inputs;
-// the couple's dining preferences and the trip profile are loaded server-side
+// the couple's likes and the trip profile are loaded server-side
 // (server authoritative) and merged into the query.
 export async function POST(request: Request) {
   if (!(await isAiEnabled())) {
@@ -56,7 +55,6 @@ export async function POST(request: Request) {
         : body.category === "stay"
           ? "stay"
           : "food"
-    const prefs = await getDiningPreferences(workspace.id)
     const likes = await getLikes(workspace.id)
     const likeNames = (c: LearnedCategory) =>
       likes.filter((l) => l.category === c).map((l) => l.name)
@@ -73,12 +71,7 @@ export async function POST(request: Request) {
       category,
       destination,
       when: String(body.when ?? "soon").trim(),
-      budgetBand:
-        category === "stay"
-          ? String(body.price ?? "any").trim()
-          : prefs.budgetBand,
-      vibeTags: prefs.vibeTags,
-      dietary: prefs.dietary,
+      budgetBand: String(body.price ?? "any").trim(),
       cuisines: likeNames("food"),
       activities: likeNames("activity"),
       trip: { brief: profile.idea },

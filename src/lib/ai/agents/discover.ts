@@ -97,7 +97,6 @@ function discoveryPrompt(query: DiscoveryQuery): string {
       dialLine,
       "The couple generally —",
       list("Activities they enjoy", query.activities),
-      list("Vibe", query.vibeTags),
       ...(tripLines.length ? ["This trip —", ...tripLines] : []),
     ]
       .filter(Boolean)
@@ -110,9 +109,6 @@ function discoveryPrompt(query: DiscoveryQuery): string {
     learnedLine,
     dialLine,
     "The couple generally —",
-    `Budget: ${query.budgetBand}.`,
-    list("Vibe", query.vibeTags),
-    list("Dietary needs", query.dietary),
     list("Cuisines they love", query.cuisines),
     list("Activities they enjoy", query.activities),
     ...(tripLines.length ? ["This trip —", ...tripLines] : []),

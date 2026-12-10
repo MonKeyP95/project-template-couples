@@ -34,10 +34,8 @@ export interface DiscoveryQuery {
   destination: string
   /** Human label for when, e.g. "dinner tonight". Unused for activity. */
   when: string
-  /** One of the dining-preferences bands ("any" | "budget" | "mid" | "splurge"). */
+  /** Stay price band from the door ("any" | "budget" | "mid" | "splurge"). */
   budgetBand: string
-  vibeTags: string[]
-  dietary: string[]
   cuisines: string[]
   /** Couple activities (slice 2), e.g. "surf, hike, museums". */
   activities: string[]

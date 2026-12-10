@@ -12,7 +12,6 @@ export interface BudgetFillContext {
   destination: string
   tripDays: number
   memberCount: number
-  budgetBand: string
   /** The trip's reporting currency. The `amountEuros` fields below are whole
    * units of THIS, not euros -- the name predates multi-currency and is kept
    * because it is part of the AI tool schema. */
@@ -49,7 +48,6 @@ function budgetFillPrompt(c: BudgetFillContext): string {
     `Draft the money side of a ${c.tripDays}-day trip to ${c.destination} for ${c.memberCount} people.`,
     `All amounts are in ${c.currency}. Price every line in ${c.currency}.`,
     `Places in order: ${places}.`,
-    c.budgetBand ? `The couple's usual spending level: ${c.budgetBand}.` : "",
     c.profileBlock,
     c.tasteDirective,
     "",

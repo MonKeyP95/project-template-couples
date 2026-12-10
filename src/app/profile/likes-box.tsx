@@ -1,25 +1,13 @@
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
 import { CategorySection } from "@/components/category-section"
-import { getDiningPreferences } from "@/lib/preferences/dining-queries"
-import { BUDGET_BANDS } from "@/lib/preferences/dining-types"
-import { saveFoodPreferences } from "@/lib/preferences/dining-actions"
 import type { LearnedCategory } from "@/lib/preferences/couple-summary-types"
 import { getLikes } from "@/lib/preferences/likes-queries"
 import { LIKE_CATEGORIES } from "@/lib/preferences/likes-types"
 import { LikeChips } from "./like-chips"
 import { ProfileBox } from "./profile-box"
 
-/** What the couple likes, per category: typed and learned likes as chips. */
+/** What the couple likes, per category: typed and learned likes as a list. */
 export async function LikesBox({ workspaceId }: { workspaceId: string }) {
-  const dining = await getDiningPreferences(workspaceId)
   const likes = await getLikes(workspaceId)
-
-  const foodKey = [
-    dining.budgetBand,
-    dining.vibeTags.join(","),
-    dining.dietary.join(","),
-  ].join("|")
 
   const filled = LIKE_CATEGORIES.filter((c) =>
     likes.some((l) => l.category === c),
@@ -48,37 +36,6 @@ export async function LikesBox({ workspaceId }: { workspaceId: string }) {
       <div className="mt-4 flex flex-col gap-5">
         <CategorySection title="Food" hint={hint(food.empty)} defaultOpen>
           {food.chips}
-          <form key={foodKey} action={saveFoodPreferences} className="mt-4">
-            <label className="block text-xs text-muted-foreground">
-              Budget
-              <select
-                name="budget_band"
-                defaultValue={dining.budgetBand}
-                className="mt-1 block w-full rounded-md border border-border bg-transparent px-3 py-2 text-sm"
-              >
-                {BUDGET_BANDS.map((band) => (
-                  <option key={band} value={band}>
-                    {band}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <Input
-              name="vibe_tags"
-              placeholder="Vibe (e.g. quiet, walkable, lively)"
-              defaultValue={dining.vibeTags.join(", ")}
-              className="mt-3"
-            />
-            <Input
-              name="dietary"
-              placeholder="Dietary (e.g. vegetarian, gluten-free)"
-              defaultValue={dining.dietary.join(", ")}
-              className="mt-3"
-            />
-            <Button type="submit" variant="outline" size="sm" className="mt-4">
-              Save food
-            </Button>
-          </form>
         </CategorySection>
 
         <CategorySection title="Activities" hint={hint(activity.empty)}>
