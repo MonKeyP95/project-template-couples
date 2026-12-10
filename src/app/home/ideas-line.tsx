@@ -19,9 +19,8 @@ const pill =
 /** One-line assistant for new trip ideas. `pills` are the saved ideas on the
  * pills and `earlier` the rest, both from the server. Tapping a pill opens its
  * idea with no call and "another" opens the next one; "dismiss" moves it to
- * the earlier list, and when no pill is left a new set is made. On load the
- * set is checked against the profile and only remade when it changed, or on
- * "new ideas". A typed ask gives a one-off idea; it switches AI mode on, since
+ * the earlier list. On load and after a dismiss, fewer than three pills are
+ * topped up to three; only "new ideas" replaces the set. A typed ask gives a one-off idea; it switches AI mode on, since
  * asking is the consent. "let's do it" opens the new-trip walk with the
  * idea's plan and id; no call is made. */
 export function IdeasLine({
@@ -96,7 +95,7 @@ export function IdeasLine({
     setHidden((h) => new Set(h).add(id))
     setOpen(null)
     await dismissHomeIdea(id)
-    if (shownPills.length === 1) refresh(false)
+    refresh(false)
   }
 
   function accept(accepted: TripIdea) {

@@ -7,27 +7,6 @@ const IDEA_COLUMNS = "id, pill, label, body, plan"
 const EARLIER_LIMIT = 50
 const RECENT_LABELS = 30
 
-/** The hash of what the pills were built from, or null before the first set. */
-export async function getFingerprint(workspaceId: string): Promise<string | null> {
-  const supabase = await createClient()
-  const { data } = await supabase
-    .from("home_ideas")
-    .select("fingerprint")
-    .eq("workspace_id", workspaceId)
-    .maybeSingle()
-  return data?.fingerprint ?? null
-}
-
-export async function saveFingerprint(workspaceId: string, fingerprint: string): Promise<void> {
-  const supabase = await createClient()
-  const { error } = await supabase.from("home_ideas").upsert({
-    workspace_id: workspaceId,
-    fingerprint,
-    updated_at: new Date().toISOString(),
-  })
-  if (error) throw error
-}
-
 /** The ideas on the pills, oldest first so their order holds. */
 export async function listPills(workspaceId: string): Promise<TripIdea[]> {
   const supabase = await createClient()
