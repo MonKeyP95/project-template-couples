@@ -11,14 +11,18 @@ import type { TripSuggestion } from "@/lib/trips/suggestion-types"
 export const SUGGESTION_DRAG_PREFIX = "suggestion:"
 
 function kindLabel(s: TripSuggestion): string {
+  if (s.kind === "own") return "Ours"
   return s.kind === "big" ? "Idea" : "Eat & drink"
 }
 
-/** The suggestions that don't sit on a blank day. Each card drags onto a day. */
+/** Cards waiting for a day: the couple's own plans, or the suggestions that
+ * don't sit on a blank day. Each card drags onto a day. */
 export function SuggestionBox({
+  title,
   suggestions,
   tripSlug,
 }: {
+  title: string
   suggestions: TripSuggestion[]
   tripSlug: string
 }) {
@@ -27,7 +31,7 @@ export function SuggestionBox({
     <section className="mb-4 rounded-lg border border-dashed border-rule p-3">
       <div className="mb-2 flex items-baseline justify-between">
         <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-          Suggestions
+          {title}
         </span>
         <span className="text-[11px] text-muted-foreground">drag one onto a day</span>
       </div>
@@ -62,12 +66,16 @@ function SuggestionCard({ suggestion, tripSlug }: { suggestion: TripSuggestion; 
           <div className="text-[12px] leading-snug text-muted-foreground">{suggestion.why}</div>
         ) : null}
       </div>
-      <DismissButton id={suggestion.id} tripSlug={tripSlug} />
+      <DismissButton
+        id={suggestion.id}
+        label={suggestion.kind === "own" ? "Remove" : "Dismiss"}
+        tripSlug={tripSlug}
+      />
     </div>
   )
 }
 
-function DismissButton({ id, tripSlug }: { id: string; tripSlug: string }) {
+function DismissButton({ id, label, tripSlug }: { id: string; label: string; tripSlug: string }) {
   const [isPending, startTransition] = React.useTransition()
   return (
     <button
@@ -78,7 +86,7 @@ function DismissButton({ id, tripSlug }: { id: string; tripSlug: string }) {
       onClick={() => startTransition(async () => void (await deleteSuggestion(id, tripSlug)))}
       className="shrink-0 border-0 bg-transparent p-0 font-mono text-[11px] text-muted-foreground hover:text-clay disabled:opacity-50"
     >
-      Dismiss
+      {label}
     </button>
   )
 }
@@ -139,7 +147,7 @@ export function SuggestionLine({
         </span>
         <span>{suggestion.title}</span>
       </button>
-      <DismissButton id={suggestion.id} tripSlug={tripSlug} />
+      <DismissButton id={suggestion.id} label="Dismiss" tripSlug={tripSlug} />
     </div>
   )
 }

@@ -4,6 +4,14 @@
 
 **Next up: work on the AI itinerary planner** (`itinerary-planner` agent, `src/lib/ai/agents/`). Noted 2026-11-03.
 
+**"Our plans" box for undated walk rows: implemented 2026-12-09 on `feat/our-plans-box`; lint + `tsc` clean; unverified in app. Needs migration `20261209000001_own_suggestions.sql` pasted into the SQL editor first.** A walk row with no day picked becomes a `trip_suggestions` row of kind `own` and waits in an "Our plans" box above Suggestions; dropping it on a day opens that day's form prefilled, and saving removes the card. In-app checks:
+  1. New trip, walk with "Nice hike" and no day: day 1 stays empty, the hike sits in "Our plans".
+  2. Drag it onto day 3: the day's form opens prefilled; save; the event is on day 3 and the card is gone.
+  3. A row with a day picked still lands on that day.
+  4. Pressing Generate keeps "Our plans" cards; AI ideas appear in Suggestions.
+  5. Mid-trip: can't drop a card on a past day.
+  6. Phone viewport: both boxes readable, drag works.
+
 **Created days carry no title: implemented 2026-12-09; lint + `tsc` clean; verified in-app 2026-12-09.** `addTodayEvent` no longer titles a day it creates (was the place name from "Find a place", else "Today"); the `dayTitle`/`newDayTitle` plumbing is gone. The walk already stopped titling days on 2026-11-05 (`0496410`); old titles that repeated their location were cleared by hand with SQL. In-app checks:
   1. Madeira trip: no day shows "Madeira" as its heading, in the itinerary tab or the side card.
   2. Find a place on a date with no day yet: the new day has the event and no heading.
