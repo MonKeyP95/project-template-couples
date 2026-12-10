@@ -5,9 +5,9 @@ import { isAiEnabled } from "@/lib/ai/ai-mode"
 import { getCurrentWorkspace } from "@/lib/workspace/queries"
 import { getDiningPreferences } from "@/lib/preferences/dining-queries"
 import { getLikes } from "@/lib/preferences/likes-queries"
+import { likesLine } from "@/lib/preferences/likes-types"
 import { getTripProfile } from "@/lib/trips/queries"
 import { EMPTY_TRIP_PROFILE } from "@/lib/trips/trip-profile-types"
-import { getCoupleSummary } from "@/lib/preferences/couple-summary-queries"
 import { getTasteLevel } from "@/lib/ai/taste-level"
 import type {
   DiscoveryCategory,
@@ -64,7 +64,9 @@ export async function POST(request: Request) {
     const profile = tripId ? await getTripProfile(tripId) : EMPTY_TRIP_PROFILE
     const learnedCategory: LearnedCategory =
       category === "stay" ? "accommodation" : category
-    const summary = await getCoupleSummary(workspace.id, learnedCategory)
+    const learned = likes.filter(
+      (l) => l.category === learnedCategory && l.trips > 0,
+    )
     const taste = await getTasteLevel()
 
     const query: DiscoveryQuery = {
@@ -83,7 +85,7 @@ export async function POST(request: Request) {
       craving: String(body.craving ?? "").trim(),
       near: String(body.near ?? "").trim(),
       walkable: Boolean(body.walkable),
-      learned: summary.summaryMd,
+      learned: likesLine(learned),
       taste,
     }
 

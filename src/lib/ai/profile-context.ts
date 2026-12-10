@@ -1,6 +1,5 @@
 import { buildCoupleProfileMd } from "@/lib/preferences/couple-facts"
 import { getCoupleProfile, loadCoupleFacts } from "@/lib/preferences/couple-profile-queries"
-import { getCoupleSummary } from "@/lib/preferences/couple-summary-queries"
 import { getDiningPreferences } from "@/lib/preferences/dining-queries"
 import { getLikes } from "@/lib/preferences/likes-queries"
 import { LIKE_CATEGORIES, LIKE_LABEL, likesLine } from "@/lib/preferences/likes-types"
@@ -10,7 +9,7 @@ import { createClient } from "@/lib/supabase/server"
 
 /** A compact "who this couple is" block for suggestion prompts. Reads the trip
  * profile + trip category detail tags (trip-scoped) and the couple's own
- * description and home country, dining taste + learned summaries and the couple
+ * description and home country, dining settings, likes and the couple
  * profile file (workspace-scoped). Every piece is omitted when empty, so a bare trip yields
  * a short string and a profile-less workspace yields "".
  * Suggest-only: reads, never writes. */
@@ -58,13 +57,6 @@ export async function buildProfileBlock(
     const list = likes.filter((l) => l.category === category)
     if (list.length) parts.push(`${LIKE_LABEL[category]}: ${likesLine(list)}.`)
   }
-
-  const food = await getCoupleSummary(workspaceId, "food")
-  if (food.summaryMd.trim())
-    parts.push(`Learned about their food taste: ${food.summaryMd.trim()}`)
-  const activity = await getCoupleSummary(workspaceId, "activity")
-  if (activity.summaryMd.trim())
-    parts.push(`Learned about their activity taste: ${activity.summaryMd.trim()}`)
 
   const profileFile = await buildProfileFile(workspaceId, about.currency)
   if (profileFile) parts.push(profileFile)

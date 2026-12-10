@@ -10,7 +10,6 @@ import { anthropic } from "./client"
  */
 
 export { chatReply } from "./agents/chat"
-export { summarizeTaste } from "./agents/summarize-taste"
 export {
   summarizeTrip,
   type SummarizeTripInput,

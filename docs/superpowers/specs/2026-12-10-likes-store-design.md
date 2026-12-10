@@ -1,6 +1,6 @@
 # Structured likes store - design
 
-2026-12-10. Status: proposed.
+2026-12-10. Status: slices 1-3 implemented.
 
 ## Intent
 
