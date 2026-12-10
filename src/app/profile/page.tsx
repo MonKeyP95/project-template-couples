@@ -17,7 +17,7 @@ import { HistoryBox } from "./history-box"
 import { BasicsBox } from "./basics-box"
 
 /** The couple profile: five boxes. One column on the phone; on desktop About,
- * Likes, Learned and Basics stack on the left and History has the right column. */
+ * Likes and Basics stack on the left, Learned then History on the right. */
 export default async function ProfilePage() {
   const supabase = await createClient()
   const { data: userData } = await supabase.auth.getUser()
@@ -55,10 +55,10 @@ export default async function ProfilePage() {
             <div className="flex flex-col gap-5">
               <AboutBox workspace={workspace} />
               <LikesBox workspaceId={workspace.id} />
-              <LearnedBox workspace={workspace} />
               <BasicsBox workspace={workspace} />
             </div>
             <div className="flex flex-col gap-5">
+              <LearnedBox workspace={workspace} />
               <HistoryBox workspace={workspace} buckets={buckets} />
               <EnsureTripSummaries />
             </div>
