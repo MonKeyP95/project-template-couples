@@ -113,7 +113,9 @@ export async function ensureTripSummaries(): Promise<{ written: number }> {
       await writeTripLearning(trip, workspaceId)
       written++
     }
-  } catch {}
+  } catch (error) {
+    console.error("[trip-learning] ensure failed:", error)
+  }
   if (written) {
     await writeCoupleProfile().catch(() => {})
     revalidatePath("/profile")
@@ -129,7 +131,8 @@ export async function refreshTripLearning(tripId: string): Promise<{ error?: str
   try {
     await writeTripLearning(trip, workspaceId)
     await writeCoupleProfile()
-  } catch {
+  } catch (error) {
+    console.error("[trip-learning] refresh failed:", error)
     return { error: "Couldn't reach the assistant." }
   }
   revalidatePath("/profile")
