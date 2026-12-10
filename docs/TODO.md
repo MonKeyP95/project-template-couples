@@ -4,7 +4,7 @@
 
 **Next up: work on the AI itinerary planner** (`itinerary-planner` agent, `src/lib/ai/agents/`). Noted 2026-11-03.
 
-**Likes store, slice 1 (table + typed likes): implemented 2026-12-10 on `feat/likes-store`; lint + `tsc` + build clean; migration `20261210000002_likes.sql` applied 2026-12-10; unverified in app.** New `likes` table, one row per sighting (no trip = typed); `cuisines`/`activities` copied in and no longer read. /profile "What we like" shows chips with add/remove in all four categories; `buildProfileBlock` and discover read likes. Slices 2 (per-trip call emits likes) and 3 (drop summarize-taste) next; spec `docs/superpowers/specs/2026-12-10-likes-store-design.md`. In-app checks:
+**Likes store, slice 1 (table + typed likes): implemented 2026-12-10 on `feat/likes-store`; lint + `tsc` + build clean; migration `20261210000002_likes.sql` applied 2026-12-10; verified in-app 2026-12-10.** New `likes` table, one row per sighting (no trip = typed); `cuisines`/`activities` copied in and no longer read. /profile "What we like" shows chips with add/remove in all four categories; `buildProfileBlock` and discover read likes. Slices 2 (per-trip call emits likes) and 3 (drop summarize-taste) next; spec `docs/superpowers/specs/2026-12-10-likes-store-design.md`. In-app checks:
   1. /profile -> What we like: "italian" under Food and "diving" under Activities as chips.
   2. Add "snorkelling" under Activities; it shows and survives reload. Add "Snorkelling": no second chip.
   3. Remove it; gone after reload.
