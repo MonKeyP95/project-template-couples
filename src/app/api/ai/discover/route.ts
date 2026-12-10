@@ -4,6 +4,7 @@ import { discover } from "@/lib/ai/claude"
 import { isAiEnabled } from "@/lib/ai/ai-mode"
 import { getCurrentWorkspace } from "@/lib/workspace/queries"
 import { getDiningPreferences } from "@/lib/preferences/dining-queries"
+import { getLikes } from "@/lib/preferences/likes-queries"
 import { getTripProfile } from "@/lib/trips/queries"
 import { EMPTY_TRIP_PROFILE } from "@/lib/trips/trip-profile-types"
 import { getCoupleSummary } from "@/lib/preferences/couple-summary-queries"
@@ -56,6 +57,9 @@ export async function POST(request: Request) {
           ? "stay"
           : "food"
     const prefs = await getDiningPreferences(workspace.id)
+    const likes = await getLikes(workspace.id)
+    const likeNames = (c: LearnedCategory) =>
+      likes.filter((l) => l.category === c).map((l) => l.name)
     const tripId = String(body.tripId ?? "").trim()
     const profile = tripId ? await getTripProfile(tripId) : EMPTY_TRIP_PROFILE
     const learnedCategory: LearnedCategory =
@@ -73,8 +77,8 @@ export async function POST(request: Request) {
           : prefs.budgetBand,
       vibeTags: prefs.vibeTags,
       dietary: prefs.dietary,
-      cuisines: prefs.cuisines,
-      activities: prefs.activities,
+      cuisines: likeNames("food"),
+      activities: likeNames("activity"),
       trip: { brief: profile.idea },
       craving: String(body.craving ?? "").trim(),
       near: String(body.near ?? "").trim(),

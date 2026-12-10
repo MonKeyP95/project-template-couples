@@ -4,6 +4,14 @@
 
 **Next up: work on the AI itinerary planner** (`itinerary-planner` agent, `src/lib/ai/agents/`). Noted 2026-11-03.
 
+**Likes store, slice 1 (table + typed likes): implemented 2026-12-10 on `feat/likes-store`; lint + `tsc` + build clean; migration `20261210000002_likes.sql` applied 2026-12-10; verified in-app 2026-12-10.** New `likes` table, one row per sighting (no trip = typed); `cuisines`/`activities` copied in and no longer read. /profile "What we like" shows chips with add/remove in all four categories; `buildProfileBlock` and discover read likes. Slices 2 (per-trip call emits likes) and 3 (drop summarize-taste) next; spec `docs/superpowers/specs/2026-12-10-likes-store-design.md`. In-app checks:
+  1. /profile -> What we like: "italian" under Food and "diving" under Activities as chips.
+  2. Add "snorkelling" under Activities; it shows and survives reload. Add "Snorkelling": no second chip.
+  3. Remove it; gone after reload.
+  4. The Food form has no cuisines field; saving budget/dietary still works.
+  5. Your partner sees the same chips.
+  6. Home trip ideas and a food discover still return sensible suggestions.
+
 **Trip ideas read recent trip summaries: implemented 2026-12-10 on `feat/ideas-read-trip-summaries`; lint + `tsc` clean; no migration; unverified in app.** Home trip ideas (pills and typed asks) now also get the newest 5 finished trips' AI summary lines directly (`buildHomeContext`), not only through the couple profile's taste lines. First step of "profile = source of truth"; next is the structured likes store (memory `project-likes-from-learning`). In-app checks: (1) "new ideas" on Home still returns 3 ideas; (2) at least one idea names a recent past trip it builds on, matching what that trip's History summary says; (3) ideas still avoid places you've been.
 
 **Web-search agents on Haiku: implemented 2026-12-10 on `feat/discover-haiku`; lint + `tsc` + build clean; verified in-app 2026-12-10.** Discover, budget pricing, the daily dispatch, dispatch follow-ups and suggestion options run on `claude-haiku-5-5` (were Sonnet 4.6) to cut cost; search unchanged. In-app checks: (1) find a restaurant, an activity and a stay, on the trip page and on the road: each returns 3-4 real places with links; (2) the picks still fit your Likes and craving about as well as before; (3) budget "fill prices" still returns sourced prices or "no reliable price", never invented ones; (4) on the road, the dispatch box fills with today's cards and a follow-up question on a card gets an answer; (5) opening a suggestion card shows real options with links; (6) none of these is noticeably slower.
