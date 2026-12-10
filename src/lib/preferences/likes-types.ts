@@ -82,6 +82,32 @@ export function likesLine(likes: Like[]): string {
     .join(", ")
 }
 
+/** A like the per-trip summary call learned, ready to insert. */
+export interface LearnedLike {
+  category: LearnedCategory
+  name: string
+  place: string | null
+}
+
+/** Trims and validates the model's likes: drops blank names and unknown
+ * categories, caps names at 40 chars, keeps the first of any case-insensitive
+ * repeat (the unique index would reject it). */
+export function cleanLearnedLikes(
+  raw: { category?: string; name?: string; place?: string }[],
+): LearnedLike[] {
+  const seen = new Set<string>()
+  const out: LearnedLike[] = []
+  for (const r of raw) {
+    const name = (r.name ?? "").trim().slice(0, 40)
+    const category = r.category ?? ""
+    const key = `${category}\u0000${name.toLowerCase()}`
+    if (!name || !isLikeCategory(category) || seen.has(key)) continue
+    seen.add(key)
+    out.push({ category, name, place: r.place?.trim() || null })
+  }
+  return out
+}
+
 /** Escapes LIKE wildcards so an ilike match is exact (case-insensitive). */
 export function likePattern(name: string): string {
   return name.replace(/[\\%_]/g, (c) => `\\${c}`)
