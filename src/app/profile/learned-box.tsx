@@ -17,7 +17,7 @@ export async function LearnedBox({ workspace }: { workspace: CurrentWorkspace })
   return (
     <ProfileBox title="What we've learned">
       <p className="text-xs text-muted-foreground">
-        Counted from every finished trip, plus a few lines the AI writes from them.
+        The AI reads this before it suggests anything.
       </p>
       <ul className="mt-4 flex flex-col gap-1 text-[12.5px] text-muted-foreground">
         {rows.map((row) => (
