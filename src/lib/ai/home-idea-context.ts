@@ -24,8 +24,7 @@ function tripLine(t: TripListItem): string {
 
 /** Everything a home idea is built from except today's date and the profile
  * block: what they asked for, their trips and dreams (so the idea doesn't
- * repeat one) and what was learned on them. Stable while nothing changes, so
- * it is also what the saved idea's fingerprint hashes. */
+ * repeat one) and what was learned on them. */
 export async function buildHomeContext(
   workspaceId: string,
   ask: string | null,
@@ -55,7 +54,7 @@ export async function buildHomeIdeaPrompt(
 /** What the app has already learned, as stored text: the couple's stay and
  * transport summaries (food and activity already come with the profile) and
  * each recent past trip's own summaries. Reads only; generates nothing. */
-export async function buildLearnedFromTrips(
+async function buildLearnedFromTrips(
   workspaceId: string,
   pastTrips: TripListItem[],
 ): Promise<string> {

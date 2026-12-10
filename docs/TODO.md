@@ -12,6 +12,11 @@
   5. Mid-trip: can't drop a card on a past day.
   6. Phone viewport: both boxes readable, drag works.
 
+**Home ideas only top up to three: implemented 2026-12-10 on `fix/home-ideas-topup`; lint + `tsc` clean; unverified in app.** Ideas were remade whenever the profile fingerprint changed (7 sets since 25 Nov, one pair 0.7 s apart from two clients at once). Now only "new ideas" replaces the set; on load and after a dismiss, fewer than three pills get just the missing ones. The `home_ideas` fingerprint table is no longer read or written. In-app checks:
+  1. Open /home a few times, and after editing the profile: the same 3 ideas stay, "Earlier ideas" count doesn't grow.
+  2. Dismiss one idea: one new idea appears, the other two stay.
+  3. "new ideas": all 3 are replaced; the old ones move to Earlier.
+
 **Created days carry no title: implemented 2026-12-09; lint + `tsc` clean; verified in-app 2026-12-09.** `addTodayEvent` no longer titles a day it creates (was the place name from "Find a place", else "Today"); the `dayTitle`/`newDayTitle` plumbing is gone. The walk already stopped titling days on 2026-11-05 (`0496410`); old titles that repeated their location were cleared by hand with SQL. In-app checks:
   1. Madeira trip: no day shows "Madeira" as its heading, in the itinerary tab or the side card.
   2. Find a place on a date with no day yet: the new day has the event and no heading.
