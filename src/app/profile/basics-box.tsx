@@ -21,7 +21,7 @@ export async function BasicsBox({ workspace }: { workspace: CurrentWorkspace }) 
 
   return (
     <ProfileBox
-      title="Basics"
+      title="Basic details"
       status={
         workspace.homeCountry
           ? { label: "done", done: true }
