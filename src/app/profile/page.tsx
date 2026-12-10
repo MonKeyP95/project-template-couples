@@ -11,12 +11,13 @@ import { getCurrentWorkspace } from "@/lib/workspace/queries"
 import { listTripsForWorkspace } from "@/lib/trips/list-queries"
 import { AboutBox } from "./about-box"
 import { LikesBox } from "./likes-box"
+import { LearnedBox } from "./learned-box"
 import { EnsureTripSummaries } from "@/components/ensure-trip-summaries"
 import { HistoryBox } from "./history-box"
 import { BasicsBox } from "./basics-box"
 
-/** The couple profile: four boxes. One column on the phone; on desktop About,
- * Likes and Basics stack on the left and History has the right column. */
+/** The couple profile: five boxes. One column on the phone; on desktop About,
+ * Likes, Learned and Basics stack on the left and History has the right column. */
 export default async function ProfilePage() {
   const supabase = await createClient()
   const { data: userData } = await supabase.auth.getUser()
@@ -54,6 +55,7 @@ export default async function ProfilePage() {
             <div className="flex flex-col gap-5">
               <AboutBox workspace={workspace} />
               <LikesBox workspaceId={workspace.id} />
+              <LearnedBox workspace={workspace} />
               <BasicsBox workspace={workspace} />
             </div>
             <div className="flex flex-col gap-5">
