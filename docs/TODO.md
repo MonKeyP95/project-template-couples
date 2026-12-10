@@ -4,7 +4,7 @@
 
 **Next up: work on the AI itinerary planner** (`itinerary-planner` agent, `src/lib/ai/agents/`). Noted 2026-11-03.
 
-**Likes as a list, Food form removed: implemented 2026-12-10 on `feat/likes-list-view`; lint + `tsc` clean; unverified in app.** "What we like" now shows each category's likes as a bulleted list (trip count and × kept) instead of pills. The Food budget/vibe/dietary form is gone, and the AI no longer reads `dining_preferences` (discover, `buildProfileBlock`, budget planner); `dining-actions/queries/types.ts` deleted. The table stays in the DB, unused. Stay search keeps its own per-search price band.
+**Likes as a list, Food form removed: implemented 2026-12-10 on `feat/likes-list-view`; lint + `tsc` clean; merged #193; verified in-app 2026-12-10.** "What we like" now shows each category's likes as a bulleted list (trip count and × kept) instead of pills. The Food budget/vibe/dietary form is gone, and the AI no longer reads `dining_preferences` (discover, `buildProfileBlock`, budget planner); `dining-actions/queries/types.ts` deleted. The table stays in the DB, unused. Stay search keeps its own per-search price band.
   1. /profile → What we like: likes show as a bulleted list, one per line, with "· N trips" where learned.
   2. × on a row removes it; Add still adds a row.
   3. Food has no Budget select, no Vibe or Dietary fields, and no "Save food" button.
