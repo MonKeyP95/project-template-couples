@@ -1,3 +1,5 @@
+import { buildCoupleProfileMd } from "@/lib/preferences/couple-facts"
+import { getCoupleProfile, loadCoupleFacts } from "@/lib/preferences/couple-profile-queries"
 import { getCoupleSummary } from "@/lib/preferences/couple-summary-queries"
 import { getDiningPreferences } from "@/lib/preferences/dining-queries"
 import { getTripExpenseCategories } from "@/lib/trips/expense-queries"
@@ -6,8 +8,8 @@ import { createClient } from "@/lib/supabase/server"
 
 /** A compact "who this couple is" block for suggestion prompts. Reads the trip
  * profile + trip category detail tags (trip-scoped) and the couple's own
- * description and home country, dining taste + learned summaries
- * (workspace-scoped). Every piece is omitted when empty, so a bare trip yields
+ * description and home country, dining taste + learned summaries and the couple
+ * profile file (workspace-scoped). Every piece is omitted when empty, so a bare trip yields
  * a short string and a profile-less workspace yields "".
  * Suggest-only: reads, never writes. */
 export async function buildProfileBlock(
@@ -60,20 +62,35 @@ export async function buildProfileBlock(
   if (activity.summaryMd.trim())
     parts.push(`Learned about their activity taste: ${activity.summaryMd.trim()}`)
 
+  const profileFile = await buildProfileFile(workspaceId, about.currency)
+  if (profileFile) parts.push(profileFile)
+
   return parts.join(" ")
 }
 
 async function getWorkspaceAbout(
   workspaceId: string,
-): Promise<{ description: string; homeCountry: string }> {
+): Promise<{ description: string; homeCountry: string; currency: string }> {
   const supabase = await createClient()
   const { data } = await supabase
     .from("workspaces")
-    .select("description, home_country")
+    .select("description, home_country, currency")
     .eq("id", workspaceId)
     .single()
   return {
     description: data?.description.trim() ?? "",
     homeCountry: data?.home_country.trim() ?? "",
+    currency: data?.currency ?? "",
   }
+}
+
+/** The couple profile file, framed as context; "" before any trip has ended. */
+async function buildProfileFile(workspaceId: string, currency: string): Promise<string> {
+  const facts = await loadCoupleFacts({ id: workspaceId, currency })
+  if (facts.tripCount === 0) return ""
+  const taste = (await getCoupleProfile(workspaceId))?.summaryMd ?? ""
+  return (
+    `What the app learned across their finished trips (context; places they've ` +
+    `been are known, not a preference to repeat):\n${buildCoupleProfileMd(facts, taste)}`
+  )
 }
