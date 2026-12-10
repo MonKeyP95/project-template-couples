@@ -18,7 +18,7 @@ interface SummarizeTasteInput {
   signals: TasteSignal[]
 }
 
-function signalToLine(s: TasteSignal): string {
+export function signalToLine(s: TasteSignal): string {
   if (s.kind === "rated") {
     const note = s.note ? ` · ${s.note}` : ""
     return `- ${s.text} · rated ${s.rating}/5${note}`
