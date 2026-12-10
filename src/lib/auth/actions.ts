@@ -61,19 +61,18 @@ export async function signIn(
   redirect(dest)
 }
 
-export async function updateProfile(formData: FormData) {
+/** Saves the signed-in user's display name. Throws, like the other form actions. */
+export async function updateProfile(formData: FormData): Promise<void> {
   const displayName = String(formData.get("display_name") ?? "").trim()
-  if (!displayName) return { error: "Display name is required." }
+  if (!displayName) throw new Error("Display name is required.")
 
   const supabase = await createClient()
   const { data: userData } = await supabase.auth.getUser()
-  if (!userData.user) return { error: "Not signed in" }
+  if (!userData.user) throw new Error("Not signed in")
 
   const { error } = await supabase
     .from("profiles")
     .update({ display_name: displayName })
     .eq("id", userData.user.id)
-
-  if (error) return { error: error.message }
-  redirect("/home")
+  if (error) throw new Error(error.message)
 }

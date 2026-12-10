@@ -4,6 +4,11 @@
 
 **Next up: work on the AI itinerary planner** (`itinerary-planner` agent, `src/lib/ai/agents/`). Noted 2026-11-03.
 
+**Basics box has one Save: implemented 2026-12-10; lint + `tsc` clean; unverified in app.** The name form and the home form are one form with a single Save at the bottom right (`saveBasics` in `src/app/profile/actions.ts` runs `updateProfile` then `setWorkspaceHome`). Saving now stays on /profile instead of jumping to /home.
+  1. /profile → Basics: one "Save" button, bottom right; no "Save home".
+  2. Change the display name and home country, Save: you stay on /profile and both stick after reload.
+  3. Clearing the display name and saving is blocked by the browser (required field).
+
 **Likes as a list, Food form removed: implemented 2026-12-10 on `feat/likes-list-view`; lint + `tsc` clean; merged #193; verified in-app 2026-12-10.** "What we like" now shows each category's likes as a bulleted list (trip count and × kept) instead of pills. The Food budget/vibe/dietary form is gone, and the AI no longer reads `dining_preferences` (discover, `buildProfileBlock`, budget planner); `dining-actions/queries/types.ts` deleted. The table stays in the DB, unused. Stay search keeps its own per-search price band.
   1. /profile → What we like: likes show as a bulleted list, one per line, with "· N trips" where learned.
   2. × on a row removes it; Add still adds a row.
