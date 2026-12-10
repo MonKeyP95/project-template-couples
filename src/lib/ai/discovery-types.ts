@@ -49,8 +49,8 @@ export interface DiscoveryQuery {
   near: string
   /** On-foot hard constraint. */
   walkable: boolean
-  /** Learned couple summary markdown from past-trip ratings; "" when none. A
-   * strong, evidence-based couple signal. */
+  /** Likes learned on past trips for this category, with trip counts and
+   * places; "" when none. A strong, evidence-based couple signal. */
   learned: string
   /** How adventurous to be, from the assistant-wide taste dial. */
   taste: TasteLevel

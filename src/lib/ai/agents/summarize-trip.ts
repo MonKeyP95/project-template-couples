@@ -3,7 +3,6 @@ import type Anthropic from "@anthropic-ai/sdk"
 import { runAgent, type AgentDescriptor } from "../runtime"
 import type { LearnedCategory, TasteSignal } from "@/lib/preferences/couple-summary-types"
 import { cleanLearnedLikes, type LearnedLike } from "@/lib/preferences/likes-types"
-import { signalToLine } from "./summarize-taste"
 
 /**
  * The per-trip summary AI: one call per finished trip. Reads the trip's
@@ -33,6 +32,16 @@ const HEADING: Record<LearnedCategory, string> = {
   activity: "Activities",
   accommodation: "Places to stay",
   transport: "Getting around",
+}
+
+function signalToLine(s: TasteSignal): string {
+  if (s.kind === "rated") {
+    const note = s.note ? ` · ${s.note}` : ""
+    return `- ${s.text} · rated ${s.rating}/5${note}`
+  }
+  if (s.kind === "planned") return `- ${s.text} · planned (not rated)`
+  if (s.kind === "used") return `- ${s.text} · booked & paid on a trip (real)`
+  return `- ${s.text} · wanted`
 }
 
 function signalsBlock(signals: SummarizeTripInput["signals"]): string {

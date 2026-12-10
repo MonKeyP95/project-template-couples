@@ -4,6 +4,11 @@
 
 **Next up: work on the AI itinerary planner** (`itinerary-planner` agent, `src/lib/ai/agents/`). Noted 2026-11-03.
 
+**Likes store, slice 3 (drop summarize-taste): implemented 2026-12-10 on `feat/likes-drop-summarize-taste`; lint + `tsc` + build clean; no migration; unverified in app.** Deleted the `summarize-taste` agent, `couple-summary-actions.ts` and `LearnedSummary`; `signalToLine` moved into `summarize-trip.ts`; the workspace-wide signal gatherers and the staleness/floor helpers are gone. "What we like" shows only chips (plus Food's settings form). `buildProfileBlock` no longer adds "Learned about their ... taste" lines; discover's `learned` line is now that category's learned likes (`likesLine`, trip count > 0). `couple_summaries` is still read only for the `profile` row (couple profile taste lines).
+  1. /profile → What we like: no "What we've learned" textareas; chips still there.
+  2. Accommodation/Transport with no likes show "Nothing learned yet"; once a like exists the line is gone.
+  3. Find food/activities for a trip (discover) still returns suggestions.
+
 **Likes store, slice 2 (per-trip call emits likes): implemented 2026-12-10 on `feat/likes-learned`; lint + `tsc` + build clean; migration `20261210000003_likes_learned_at.sql` applied 2026-12-10; learning confirmed in-app (b&b 2 trips, train 1).** `summarize-trip` answers through the `record_trip_learning` tool with its bullets and the trip's likes (everything planned, booked or rated, any rating, on the finished trip; not wanted-only; changed 2026-12-10 from "4+ or booked" at the user's request), reusing existing like names. `writeTripLearning` replaces that trip's like rows, then writes the summary with `likes_learned_at`; trips without it are relearned once on the next /profile visit. Slice 3 (drop summarize-taste) next. In-app checks:
   1. Open /profile once. Within a minute, learned likes appear as chips with trip counts (a repeat activity shows "2 trips").
   2. History: each past trip's summary bullets still read as before.
