@@ -18,25 +18,6 @@ export async function saveFoodPreferences(formData: FormData): Promise<void> {
       budget_band: normalizeBudgetBand(String(formData.get("budget_band") ?? "")),
       vibe_tags: parsePreferenceList(String(formData.get("vibe_tags") ?? "")),
       dietary: parsePreferenceList(String(formData.get("dietary") ?? "")),
-      cuisines: parsePreferenceList(String(formData.get("cuisines") ?? "")),
-      updated_at: new Date().toISOString(),
-    },
-    { onConflict: "workspace_id" },
-  )
-
-  revalidatePath("/profile")
-}
-
-/** Upserts only the activities column of the current workspace's preferences. */
-export async function saveActivities(formData: FormData): Promise<void> {
-  const workspace = await getCurrentWorkspace()
-  if (!workspace) return
-
-  const supabase = await createClient()
-  await supabase.from("dining_preferences").upsert(
-    {
-      workspace_id: workspace.id,
-      activities: parsePreferenceList(String(formData.get("activities") ?? "")),
       updated_at: new Date().toISOString(),
     },
     { onConflict: "workspace_id" },

@@ -3,48 +3,62 @@ import { Input } from "@/components/ui/input"
 import { CategorySection } from "@/components/category-section"
 import { getDiningPreferences } from "@/lib/preferences/dining-queries"
 import { BUDGET_BANDS } from "@/lib/preferences/dining-types"
-import {
-  saveActivities,
-  saveFoodPreferences,
-} from "@/lib/preferences/dining-actions"
+import { saveFoodPreferences } from "@/lib/preferences/dining-actions"
 import {
   getCoupleSummary,
   countSignals,
 } from "@/lib/preferences/couple-summary-queries"
-import { signalFloor } from "@/lib/preferences/couple-summary-types"
+import {
+  signalFloor,
+  type LearnedCategory,
+} from "@/lib/preferences/couple-summary-types"
+import { getLikes } from "@/lib/preferences/likes-queries"
+import { LIKE_CATEGORIES } from "@/lib/preferences/likes-types"
 import { isAiEnabled } from "@/lib/ai/ai-mode"
 import { LearnedSummary } from "./learned-summary"
+import { LikeChips } from "./like-chips"
 import { ProfileBox } from "./profile-box"
 
-/** What the couple likes, per category: what they typed plus what was learned. */
+/** What the couple likes, per category: their likes plus what was learned. */
 export async function LikesBox({ workspaceId }: { workspaceId: string }) {
   const dining = await getDiningPreferences(workspaceId)
+  const likes = await getLikes(workspaceId)
+  const learned = await Promise.all(
+    LIKE_CATEGORIES.map((c) => loadLearned(workspaceId, c)),
+  )
   const aiOn = await isAiEnabled()
-  const foodSummary = await getCoupleSummary(workspaceId, "food")
-  const foodRatings = await countSignals(workspaceId, "food")
-  const activitySummary = await getCoupleSummary(workspaceId, "activity")
-  const activityRatings = await countSignals(workspaceId, "activity")
-  const accommodationSummary = await getCoupleSummary(workspaceId, "accommodation")
-  const accommodationSignals = await countSignals(workspaceId, "accommodation")
-  const transportSummary = await getCoupleSummary(workspaceId, "transport")
-  const transportSignals = await countSignals(workspaceId, "transport")
 
   const foodKey = [
     dining.budgetBand,
     dining.vibeTags.join(","),
     dining.dietary.join(","),
-    dining.cuisines.join(","),
   ].join("|")
 
-  const filled = [
-    dining.budgetBand !== "any" ||
-      dining.vibeTags.length > 0 ||
-      dining.dietary.length > 0 ||
-      dining.cuisines.length > 0,
-    dining.activities.length > 0,
-    accommodationSignals >= signalFloor("accommodation"),
-    transportSignals >= signalFloor("transport"),
-  ].filter(Boolean).length
+  const filled = LIKE_CATEGORIES.filter((c) =>
+    likes.some((l) => l.category === c),
+  ).length
+
+  const section = (category: LearnedCategory) => {
+    const own = likes.filter((l) => l.category === category)
+    const learnedOne = learned[LIKE_CATEGORIES.indexOf(category)]
+    return {
+      hint: own.length || learnedOne.shown ? undefined : "empty",
+      chips: <LikeChips category={category} likes={own} />,
+      summary: learnedOne.shown ? (
+        <LearnedSummary
+          category={category}
+          summaryMd={learnedOne.summaryMd}
+          ratingCount={learnedOne.signals}
+          countAtGeneration={learnedOne.countAtGeneration}
+          aiOn={aiOn}
+        />
+      ) : null,
+    }
+  }
+  const food = section("food")
+  const activity = section("activity")
+  const stay = section("accommodation")
+  const transport = section("transport")
 
   return (
     <ProfileBox
@@ -55,8 +69,9 @@ export async function LikesBox({ workspaceId }: { workspaceId: string }) {
         The AI uses this to suggest places.
       </p>
       <div className="mt-4 flex flex-col gap-5">
-        <CategorySection title="Food" defaultOpen>
-          <form key={foodKey} action={saveFoodPreferences}>
+        <CategorySection title="Food" hint={food.hint} defaultOpen>
+          {food.chips}
+          <form key={foodKey} action={saveFoodPreferences} className="mt-4">
             <label className="block text-xs text-muted-foreground">
               Budget
               <select
@@ -83,89 +98,54 @@ export async function LikesBox({ workspaceId }: { workspaceId: string }) {
               defaultValue={dining.dietary.join(", ")}
               className="mt-3"
             />
-            <Input
-              name="cuisines"
-              placeholder="Cuisines you love (e.g. seafood, Thai)"
-              defaultValue={dining.cuisines.join(", ")}
-              className="mt-3"
-            />
             <Button type="submit" variant="outline" size="sm" className="mt-4">
               Save food
             </Button>
           </form>
-          {foodRatings >= signalFloor("food") ? (
-            <LearnedSummary
-              category="food"
-              summaryMd={foodSummary.summaryMd}
-              ratingCount={foodRatings}
-              countAtGeneration={foodSummary.ratingCountAtGeneration}
-              aiOn={aiOn}
-            />
-          ) : null}
+          {food.summary}
         </CategorySection>
 
-        <CategorySection title="Activities">
-          <form key={dining.activities.join(",")} action={saveActivities}>
-            <Input
-              name="activities"
-              placeholder="Activities you love (e.g. surf, hike, museums)"
-              defaultValue={dining.activities.join(", ")}
-            />
-            <Button type="submit" variant="outline" size="sm" className="mt-4">
-              Save activities
-            </Button>
-          </form>
-          {activityRatings >= signalFloor("activity") ? (
-            <LearnedSummary
-              category="activity"
-              summaryMd={activitySummary.summaryMd}
-              ratingCount={activityRatings}
-              countAtGeneration={activitySummary.ratingCountAtGeneration}
-              aiOn={aiOn}
-            />
-          ) : null}
+        <CategorySection title="Activities" hint={activity.hint}>
+          {activity.chips}
+          {activity.summary}
         </CategorySection>
 
-        <CategorySection
-          title="Accommodation"
-          hint={accommodationSignals >= signalFloor("accommodation") ? undefined : "empty"}
-        >
-          {accommodationSignals >= signalFloor("accommodation") ? (
-            <LearnedSummary
-              category="accommodation"
-              summaryMd={accommodationSummary.summaryMd}
-              ratingCount={accommodationSignals}
-              countAtGeneration={accommodationSummary.ratingCountAtGeneration}
-              aiOn={aiOn}
-            />
-          ) : (
-            <p className="text-sm text-muted-foreground">
-              Nothing here yet — this grows from what you book to stay in on
-              your trips.
-            </p>
+        <CategorySection title="Accommodation" hint={stay.hint}>
+          {stay.chips}
+          {stay.summary ?? (
+            <EmptyLearned>
+              Nothing learned yet — this grows from what you book to stay in
+              on your trips.
+            </EmptyLearned>
           )}
         </CategorySection>
 
-        <CategorySection
-          title="Transport"
-          hint={transportSignals >= signalFloor("transport") ? undefined : "empty"}
-        >
-          {transportSignals >= signalFloor("transport") ? (
-            <LearnedSummary
-              category="transport"
-              summaryMd={transportSummary.summaryMd}
-              ratingCount={transportSignals}
-              countAtGeneration={transportSummary.ratingCountAtGeneration}
-              aiOn={aiOn}
-            />
-          ) : (
-            <p className="text-sm text-muted-foreground">
-              Nothing here yet — this grows from how you get around on your
+        <CategorySection title="Transport" hint={transport.hint}>
+          {transport.chips}
+          {transport.summary ?? (
+            <EmptyLearned>
+              Nothing learned yet — this grows from how you get around on your
               trips.
-            </p>
+            </EmptyLearned>
           )}
         </CategorySection>
       </div>
     </ProfileBox>
   )
+}
+
+function EmptyLearned({ children }: { children: React.ReactNode }) {
+  return <p className="mt-3 text-sm text-muted-foreground">{children}</p>
+}
+
+/** A category's learned summary and whether it has enough signals to show. */
+async function loadLearned(workspaceId: string, category: LearnedCategory) {
+  const summary = await getCoupleSummary(workspaceId, category)
+  const signals = await countSignals(workspaceId, category)
+  return {
+    shown: signals >= signalFloor(category),
+    summaryMd: summary.summaryMd,
+    signals,
+    countAtGeneration: summary.ratingCountAtGeneration,
+  }
 }
