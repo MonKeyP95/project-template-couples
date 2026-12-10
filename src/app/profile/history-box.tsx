@@ -1,4 +1,6 @@
+import { BoxCard, BoxSection } from "@/components/collapsible-box"
 import { ShareTripDialog } from "@/components/share-trip-dialog"
+import { formatDateRange } from "@/app/home/trip-cards"
 import { getTripLearnedBlocks } from "@/lib/preferences/couple-summary-queries"
 import type { LearnedCategory } from "@/lib/preferences/couple-summary-types"
 import { isAiEnabled } from "@/lib/ai/ai-mode"
@@ -84,48 +86,58 @@ export async function HistoryBox({
   return (
     <ProfileBox title="History">
       {byTripRows.length > 0 ? (
-        <div className="flex flex-col gap-8">
-          {byTripRows.map(({ trip, blocks, budget, journal, share }) => (
-            <div key={trip.id}>
-              <div className="flex items-baseline justify-between gap-3">
-                <h3 className="font-serif text-lg tracking-tight">
-                  {trip.name}
-                </h3>
-                <ShareTripDialog
-                  tripId={trip.id}
-                  tripSlug={trip.slug}
-                  initialPublic={share.isPublic}
-                  initialToken={share.shareToken}
-                />
-              </div>
-              {blocks.map((b) => (
-                <div key={b.category}>
-                  <p className="mt-4 font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-                    {CATEGORY_LABEL[b.category]}
+        <BoxCard>
+          {byTripRows.map(({ trip, blocks, budget, journal, share }, i) => (
+            <BoxSection
+              key={trip.id}
+              defaultOpen={i === 0}
+              summary={
+                <>
+                  <h3 className="font-serif text-lg tracking-tight">{trip.name}</h3>
+                  <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
+                    {formatDateRange(trip.startDate, trip.endDate)}
                   </p>
-                  <LearnedSummary
-                    category={b.category}
-                    summaryMd={b.summaryMd}
-                    ratingCount={b.signalCount}
-                    countAtGeneration={b.countAtGeneration}
-                    aiOn={aiOn}
+                </>
+              }
+            >
+              <div className="px-[18px] py-4">
+                <div className="flex justify-end">
+                  <ShareTripDialog
                     tripId={trip.id}
+                    tripSlug={trip.slug}
+                    initialPublic={share.isPublic}
+                    initialToken={share.shareToken}
                   />
                 </div>
-              ))}
-              {journal && !(pastTripIds.has(trip.id) && blocks.length > 0) ? (
-                <TripJournal
-                  record={journal}
-                  memberNames={memberNames}
-                  currency={trip.homeCurrency}
-                />
-              ) : null}
-              {budget ? (
-                <TripBudget summary={budget} currency={trip.homeCurrency} />
-              ) : null}
-            </div>
+                {blocks.map((b) => (
+                  <div key={b.category}>
+                    <p className="mt-4 font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+                      {CATEGORY_LABEL[b.category]}
+                    </p>
+                    <LearnedSummary
+                      category={b.category}
+                      summaryMd={b.summaryMd}
+                      ratingCount={b.signalCount}
+                      countAtGeneration={b.countAtGeneration}
+                      aiOn={aiOn}
+                      tripId={trip.id}
+                    />
+                  </div>
+                ))}
+                {journal && !(pastTripIds.has(trip.id) && blocks.length > 0) ? (
+                  <TripJournal
+                    record={journal}
+                    memberNames={memberNames}
+                    currency={trip.homeCurrency}
+                  />
+                ) : null}
+                {budget ? (
+                  <TripBudget summary={budget} currency={trip.homeCurrency} />
+                ) : null}
+              </div>
+            </BoxSection>
           ))}
-        </div>
+        </BoxCard>
       ) : (
         <p className="text-sm text-muted-foreground">
           Your trips show up here once they start.
