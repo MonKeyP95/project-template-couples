@@ -206,6 +206,49 @@ export const TOOL_REGISTRY: Record<string, Anthropic.Messages.ToolUnion> = {
     },
   },
 
+  record_trip_learning: {
+    name: "record_trip_learning",
+    description: "Record what one finished trip teaches about the couple.",
+    strict: true,
+    input_schema: {
+      type: "object",
+      additionalProperties: false,
+      properties: {
+        bullets: {
+          type: "string",
+          description:
+            "2 to 4 short markdown bullets on what this trip teaches about the couple as travellers.",
+        },
+        likes: {
+          type: "array",
+          description: "Things they clearly liked on this trip. Empty when nothing qualifies.",
+          items: {
+            type: "object",
+            additionalProperties: false,
+            properties: {
+              category: {
+                type: "string",
+                enum: ["food", "activity", "accommodation", "transport"],
+              },
+              name: {
+                type: "string",
+                description:
+                  "Short and generic, e.g. 'surf' or 'seafood', not a venue name.",
+              },
+              place: {
+                type: "string",
+                description:
+                  "The location in this trip it was liked at, e.g. 'Famara'; empty string when unclear.",
+              },
+            },
+            required: ["category", "name", "place"],
+          },
+        },
+      },
+      required: ["bullets", "likes"],
+    },
+  },
+
   propose_trip_ideas: {
     name: "propose_trip_ideas",
     description: "Return new trip ideas picked for this couple.",

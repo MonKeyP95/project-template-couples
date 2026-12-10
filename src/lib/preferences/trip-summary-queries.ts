@@ -57,7 +57,8 @@ export async function getTripLearning(tripId: string): Promise<TripLearning | nu
   return data ? { summaryMd: data.summary_md ?? "", previousMd: data.previous_md } : null
 }
 
-/** Ids, among the given trips, that already have a per-trip summary row. */
+/** Ids, among the given trips, whose summary row exists and whose likes have
+ * been learned. */
 export async function tripsWithLearning(tripIds: string[]): Promise<Set<string>> {
   if (tripIds.length === 0) return new Set()
   const supabase = await createClient()
@@ -66,5 +67,6 @@ export async function tripsWithLearning(tripIds: string[]): Promise<Set<string>>
     .select("trip_id")
     .in("trip_id", tripIds)
     .eq("category", TRIP_CATEGORY)
+    .not("likes_learned_at", "is", null)
   return new Set((data ?? []).map((r) => r.trip_id))
 }
