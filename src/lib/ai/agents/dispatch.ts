@@ -54,8 +54,8 @@ function dispatchPrompt(query: DispatchQuery): string {
 
 const dispatch: AgentDescriptor<DispatchQuery, DispatchItem[]> = {
   name: "dispatch",
-  model: "claude-sonnet-4-6",
-  maxTokens: 1024,
+  model: "claude-haiku-5-5",
+  maxTokens: 16000,
   maxTurns: 6,
   system: SYSTEM,
   tools: ["web_search_short", "propose_dispatch"],

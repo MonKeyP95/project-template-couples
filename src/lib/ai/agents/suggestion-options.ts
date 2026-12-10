@@ -51,8 +51,8 @@ function optionsPrompt(q: SuggestionOptionsQuery): string {
 
 const suggestionOptions: AgentDescriptor<SuggestionOptionsQuery, SuggestionOption[]> = {
   name: "suggestion-options",
-  model: "claude-sonnet-4-6",
-  maxTokens: 2048,
+  model: "claude-haiku-5-5",
+  maxTokens: 16000,
   maxTurns: 6,
   system: SYSTEM,
   tools: ["web_search_short", "propose_options"],

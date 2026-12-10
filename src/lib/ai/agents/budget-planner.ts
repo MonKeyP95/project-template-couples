@@ -68,8 +68,8 @@ function budgetFillPrompt(c: BudgetFillContext): string {
 
 const budgetPlanner: AgentDescriptor<BudgetFillContext, BudgetFillResult | null> = {
   name: "budget-planner",
-  model: "claude-sonnet-4-6",
-  maxTokens: 3072,
+  model: "claude-haiku-5-5",
+  maxTokens: 16000,
   maxTurns: 8,
   system:
     "You price the gaps in a couple's trip budget. Never ask questions or reply " +

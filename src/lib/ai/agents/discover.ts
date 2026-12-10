@@ -123,8 +123,8 @@ function discoveryPrompt(query: DiscoveryQuery): string {
 
 const discovery: AgentDescriptor<DiscoveryQuery, DiscoverySuggestion[]> = {
   name: "discover",
-  model: "claude-sonnet-4-6",
-  maxTokens: 2048,
+  model: "claude-haiku-5-5",
+  maxTokens: 16000,
   maxTurns: 6,
   system: (query) => discoverySystem(query.category),
   tools: ["web_search_short", "propose_places"],
