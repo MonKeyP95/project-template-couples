@@ -4,7 +4,7 @@
 
 **Next up: work on the AI itinerary planner** (`itinerary-planner` agent, `src/lib/ai/agents/`). Noted 2026-11-03.
 
-**Basics box has one Save: implemented 2026-12-10; lint + `tsc` clean; unverified in app.** The name form and the home form are one form with a single Save at the bottom right (`saveBasics` in `src/app/profile/actions.ts` runs `updateProfile` then `setWorkspaceHome`). Saving now stays on /profile instead of jumping to /home.
+**Basics box has one Save: implemented 2026-12-10; lint + `tsc` clean; merged #194; verified in-app 2026-12-10.** The name form and the home form are one form with a single Save at the bottom right (`saveBasics` in `src/app/profile/actions.ts` runs `updateProfile` then `setWorkspaceHome`). Saving now stays on /profile instead of jumping to /home.
   1. /profile → Basics: one "Save" button, bottom right; no "Save home".
   2. Change the display name and home country, Save: you stay on /profile and both stick after reload.
   3. Clearing the display name and saving is blocked by the browser (required field).
