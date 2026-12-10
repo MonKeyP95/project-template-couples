@@ -17,6 +17,11 @@
   2. Dismiss one idea: one new idea appears, the other two stay.
   3. "new ideas": all 3 are replaced; the old ones move to Earlier.
 
+**Profile history: one collapsible box per trip: implemented 2026-12-10 on `feat/profile-history-collapsible`; lint + `tsc` clean; unverified in app.** Each started trip is a `BoxSection` row (name + dates) inside a `BoxCard`; only the newest opens by default; share moved inside the row. In-app checks:
+  1. Profile > History: each trip is its own row with name and dates; only the newest is open.
+  2. Tapping a row opens/closes it; share still works from inside.
+  3. Phone viewport reads well.
+
 **Created days carry no title: implemented 2026-12-09; lint + `tsc` clean; verified in-app 2026-12-09.** `addTodayEvent` no longer titles a day it creates (was the place name from "Find a place", else "Today"); the `dayTitle`/`newDayTitle` plumbing is gone. The walk already stopped titling days on 2026-11-05 (`0496410`); old titles that repeated their location were cleared by hand with SQL. In-app checks:
   1. Madeira trip: no day shows "Madeira" as its heading, in the itinerary tab or the side card.
   2. Find a place on a date with no day yet: the new day has the event and no heading.

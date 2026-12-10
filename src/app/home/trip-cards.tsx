@@ -42,7 +42,7 @@ function formatDayLabel(date: string): string {
   return SHORT_MONTH.format(new Date(date)).toUpperCase()
 }
 
-function formatDateRange(start: string | null, end: string | null): string | null {
+export function formatDateRange(start: string | null, end: string | null): string | null {
   if (!start || !end) return null
   const startYear = start.slice(0, 4)
   const endYear = end.slice(0, 4)
