@@ -3,7 +3,6 @@
 import React from "react"
 
 import { formatEventTime, type ItineraryEvent } from "@/lib/trips/itinerary-types"
-import { EventRating } from "@/components/event-rating"
 
 /** Current local time as zero-padded "HH:MM" (matches event time strings). */
 function computeNow(): string {
@@ -29,19 +28,10 @@ function useLocalHhMm(): string | null {
 }
 
 /**
- * Today's already-passed timed events (time < now), each rateable. Indexes are
- * into the FULL day's time-sorted events so they align with rateEvent's sort.
- * Renders nothing on the server (local time unknown) — no hydration mismatch.
+ * Today's already-passed timed events (time < now). Renders nothing on the
+ * server (local time unknown) — no hydration mismatch.
  */
-export function TodayPast({
-  tripSlug,
-  dayId,
-  events,
-}: {
-  tripSlug: string
-  dayId: string
-  events: ItineraryEvent[]
-}) {
+export function TodayPast({ events }: { events: ItineraryEvent[] }) {
   const now = useLocalHhMm()
   if (now === null) return null
 
@@ -71,13 +61,6 @@ export function TodayPast({
               </span>
               <span>{e.text}</span>
             </div>
-            <EventRating
-              tripSlug={tripSlug}
-              dayId={dayId}
-              eventIndex={i}
-              rating={e.rating}
-              note={e.note}
-            />
           </li>
         ))}
       </ul>

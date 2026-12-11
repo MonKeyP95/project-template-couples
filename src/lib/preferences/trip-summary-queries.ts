@@ -36,7 +36,7 @@ export async function loadFactsInput(
     currency: trip.homeCurrency,
     places: locations.map((l) => l.name),
     events: days.flatMap((d) =>
-      d.events.map((e) => ({ text: e.text, category: e.category, rating: e.rating })),
+      d.events.map((e) => ({ text: e.text, category: e.category })),
     ),
     expenses: (rows ?? []).map((r) => ({
       category: r.category,

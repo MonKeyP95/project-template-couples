@@ -4,9 +4,8 @@
 
 export type LearnedCategory = "food" | "activity" | "accommodation" | "transport"
 
-/** Meal words -> food; everything else -> activity. Best-effort tag set when a
- * rating is logged; the summariser still reads the text, so a mis-tag is low
- * stakes. */
+/** Meal words -> food; everything else -> activity. Best-effort; the summariser
+ * still reads the text, so a mis-tag is low stakes. */
 const MEAL_WORDS = [
   "breakfast",
   "brunch",
@@ -29,21 +28,17 @@ export function inferRatingCategory(text: string): LearnedCategory {
   return MEAL_WORDS.some((w) => t.includes(w)) ? "food" : "activity"
 }
 
-/** One piece of evidence about the couple's taste in a category. A rating is the
- * strong kind; "planned" (added to an itinerary, not rated) and "wanted" (a
+/** One piece of evidence about the couple's taste in a category: "used" (a real
+ * expense) is the strong kind; "planned" (on the itinerary) and "wanted" (a
  * category detail tag) are lighter hints. The per-trip call weights them accordingly. */
 export interface TasteSignal {
   text: string
-  kind: "rated" | "planned" | "wanted" | "used"
-  /** Present only when kind === "rated" (1-5). */
-  rating?: number
-  /** Free note captured with a rating; absent otherwise. */
-  note?: string
+  kind: "planned" | "wanted" | "used"
 }
 
 /** The budget expense-category name whose real expenses feed a learned category,
  * for the two categories that learn from actual spending. Food/Activity return
- * null — they learn from ratings/plans/detail tags, not expenses. */
+ * null — they learn from plans and detail tags, not expenses. */
 export function learnedCategoryToExpenseName(
   category: LearnedCategory,
 ): string | null {
