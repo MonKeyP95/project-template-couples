@@ -4,7 +4,7 @@
 
 **Next up: the code-first itinerary planner, starting with the itinerary checker (planning mode).** Discussion summary in `docs/IDEAS.md` ("Code-first itinerary planner"). Order: checker -> budget from itinerary -> auto-place from the box -> to-book list -> checklists from activities; then on-the-road. Noted 2026-12-11.
 
-**Ratings parked: implemented 2026-12-11 on `feat/park-ratings`; lint + `tsc` clean; unverified in app; no migration.** Rating UI, `rateEvent`, journal display and learning reads removed; data and save-path fields kept. Restore from git tag `ratings-parked`; see DECISIONS 2026-12-11. In-app checks:
+**Ratings parked: implemented 2026-12-11 on `feat/park-ratings`; lint + `tsc` clean; Vercel build passes; verified in-app 2026-12-11; merged #196; no migration.** Rating UI, `rateEvent`, journal display and learning reads removed; data and save-path fields kept. Restore from git tag `ratings-parked`; see DECISIONS 2026-12-11. In-app checks:
   1. A past day in the itinerary tab shows no stars or rating box.
   2. On the road, "Looking back" lists today's passed events with no stars.
   3. /profile trip journal shows events with no "4/5" or rating notes.
