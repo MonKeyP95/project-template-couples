@@ -10,7 +10,7 @@ export interface FactsInput {
   currency: string
   /** Itinerary location names, in order. */
   places: string[]
-  events: { text: string; category?: string; rating?: number }[]
+  events: { text: string; category?: string }[]
   /** Home-currency amounts, settlements left out. */
   expenses: { category: string; cents: number }[]
 }
@@ -24,7 +24,6 @@ export interface TripFacts {
   eventsPerDay: number
   /** Event category -> how many events carried it. */
   categories: Record<string, number>
-  topRated: string[]
   spendPerDayCents: number | null
   stayPerNightCents: number | null
   currency: string
@@ -66,7 +65,6 @@ export function tripFacts(input: FactsInput): TripFacts {
     days,
     eventsPerDay: Math.round((input.events.length / days) * 10) / 10,
     categories,
-    topRated: input.events.filter((e) => (e.rating ?? 0) >= 4).map((e) => e.text),
     spendPerDayCents: spent ? Math.round(spent / days) : null,
     stayPerNightCents: stay ? Math.round(stay / Math.max(1, days - 1)) : null,
     currency: input.currency,
@@ -92,6 +90,5 @@ export function factsLine(f: TripFacts): string {
   ]
   if (f.spendPerDayCents !== null) parts.push(`${money(f.spendPerDayCents, f.currency)}/day`)
   if (f.stayPerNightCents !== null) parts.push(`stay ${money(f.stayPerNightCents, f.currency)}/night`)
-  if (f.topRated.length) parts.push(`loved: ${f.topRated.join(", ")}`)
   return parts.join(" · ")
 }

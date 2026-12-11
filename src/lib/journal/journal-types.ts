@@ -19,8 +19,6 @@ import type { ItineraryLocation } from "@/lib/trips/location-types"
 export interface JournalEvent {
   text: string
   category: LearnedCategory
-  rating?: number
-  note?: string
 }
 
 export interface JournalExpense {
@@ -113,13 +111,8 @@ export function perCategoryCents(
   return rows
 }
 
-function toJournalEvent(text: string, rating?: number, note?: string): JournalEvent {
-  return {
-    text,
-    category: inferRatingCategory(text),
-    ...(rating !== undefined ? { rating } : {}),
-    ...(note ? { note } : {}),
-  }
+function toJournalEvent(text: string): JournalEvent {
+  return { text, category: inferRatingCategory(text) }
 }
 
 /** Assemble the raw journal. Pure. Settlements are excluded from content and
@@ -162,7 +155,7 @@ export function assembleJournal(input: JournalInput): JournalRecord {
       const events: JournalEvent[] = []
       for (const d of locDays) {
         for (const ev of d.events) {
-          events.push(toJournalEvent(ev.text, ev.rating, ev.note))
+          events.push(toJournalEvent(ev.text))
         }
       }
       return {

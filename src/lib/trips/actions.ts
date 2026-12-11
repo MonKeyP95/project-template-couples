@@ -13,7 +13,6 @@ import {
   type ExpenseCategoryRow,
 } from "@/lib/trips/expense-types"
 import { getCurrentWorkspace } from "@/lib/workspace/queries"
-import { inferRatingCategory } from "@/lib/preferences/couple-summary-types"
 import { listChecklists } from "@/lib/checklists/queries"
 import type { PackingCategory, PackingItem } from "@/lib/trips/packing-types"
 import { rowToNote, type TripNote } from "@/lib/trips/note-queries"
@@ -1905,83 +1904,6 @@ export async function repeatItineraryEvent(
 
   revalidatePath(`/trips/${input.tripSlug}`)
   return { added: writes.length }
-}
-
-export interface RateEventInput {
-  tripSlug: string
-  dayId: string
-  /** Index of the event within the day's time-sorted events (sortDayEvents order). */
-  eventIndex: number
-  /** 1-5, or null to clear back to unrated. */
-  rating: number | null
-  /** "" clears the note. */
-  note: string
-}
-
-/**
- * Writes a 1-5 rating and/or note onto one event of a day. Addresses the event
- * by its index in the day's sorted events (sortDayEvents) so it aligns with what
- * every surface renders; the rating rides on the event object. Store-only.
- */
-export async function rateEvent(
-  input: RateEventInput,
-): Promise<{ error?: string }> {
-  const supabase = await createClient()
-  const { data: userData, error: userError } = await supabase.auth.getUser()
-  if (userError || !userData.user) return { error: "Not signed in." }
-
-  const { data: row, error: loadError } = await supabase
-    .from("itinerary_days")
-    .select("events, day_index, trip_id, trips(workspace_id, start_date)")
-    .eq("id", input.dayId)
-    .maybeSingle()
-  if (loadError) return { error: loadError.message }
-  if (!row) return { error: "Day not found." }
-
-  const existing = Array.isArray(row.events)
-    ? (row.events as ItineraryEvent[])
-    : []
-  const sorted = [...existing].sort(sortDayEvents)
-  if (input.eventIndex < 0 || input.eventIndex >= sorted.length) {
-    return { error: "Event not found." }
-  }
-
-  const note = input.note.trim()
-  const rating =
-    input.rating && input.rating >= 1 && input.rating <= 5
-      ? Math.round(input.rating)
-      : null
-  const target: ItineraryEvent = { ...sorted[input.eventIndex] }
-  if (rating) target.rating = rating
-  else delete target.rating
-  if (note) target.note = note
-  else delete target.note
-  sorted[input.eventIndex] = target
-
-  const { error } = await supabase
-    .from("itinerary_days")
-    .update({ events: sorted })
-    .eq("id", input.dayId)
-  if (error) return { error: error.message }
-
-  // Durable corpus: log a row for every real rating (AI-free). Survives editing
-  // or deleting the event/day/trip because workspace_id is the anchor.
-  if (rating) {
-    const trip = row.trips as unknown as { workspace_id: string; start_date: string | null }
-    await supabase.from("event_ratings").insert({
-      workspace_id: trip.workspace_id,
-      trip_id: row.trip_id,
-      day_date: trip.start_date ? dateOfIndex(row.day_index, trip.start_date) : null,
-      event_text: target.text,
-      note: note || null,
-      rating,
-      category: inferRatingCategory(target.text),
-      created_by: userData.user.id,
-    })
-  }
-
-  revalidatePath(`/trips/${input.tripSlug}`)
-  return {}
 }
 
 export interface SaveTripProfileInput {

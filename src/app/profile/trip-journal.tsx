@@ -84,12 +84,6 @@ export async function TripJournal({
               {loc.events.map((ev, i) => (
                 <div key={i} className="text-[13px] text-foreground">
                   {ev.text}
-                  {ev.rating !== undefined ? (
-                    <span className="text-muted-foreground"> · {ev.rating}/5</span>
-                  ) : null}
-                  {ev.note ? (
-                    <span className="text-muted-foreground"> — {ev.note}</span>
-                  ) : null}
                 </div>
               ))}
             </div>

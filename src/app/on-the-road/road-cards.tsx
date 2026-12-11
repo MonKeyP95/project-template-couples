@@ -184,7 +184,7 @@ export function TodayCard({
                 </div>
               ) : null}
               <TodayUpcoming events={todayDay.events} />
-              <TodayPast tripSlug={tripSlug} dayId={todayDay.id} events={todayDay.events} />
+              <TodayPast events={todayDay.events} />
             </>
           ) : (
             <div className="text-[13px] text-muted-foreground">Nothing planned for today.</div>

@@ -12,7 +12,8 @@ export interface ItineraryEvent {
   /** Optional free-text details — address, booking name, "cash only". Shown
    * inside an expanded day and on the road, never in a public share. */
   details?: string
-  /** Optional 1-5 rating. Omitted when unrated. */
+  /** Optional 1-5 rating. Omitted when unrated. Ratings are parked (DECISIONS
+   * 2026-12-11): nothing writes or shows this, but saves keep it. */
   rating?: number
   /** Optional free note captured with a rating. Omitted when empty. */
   note?: string

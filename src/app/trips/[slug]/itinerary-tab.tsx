@@ -41,7 +41,6 @@ import {
 import { Label } from "@/components/together"
 import { AssistantPanel } from "@/components/assistant-block"
 import { useAiMode } from "@/components/ai-mode"
-import { EventRating } from "@/components/event-rating"
 import { PlanningPlaceDoor } from "./find-a-place-planning"
 import { BudgetScopeEditor } from "./budget-scope-editor"
 import { PlanItinerary } from "./plan-itinerary"
@@ -1737,7 +1736,6 @@ function DayCard({
       expanded={expanded}
       onToggle={onToggle}
       dimBefore={dimBefore}
-      todayIndex={todayIndex}
       onStartEdit={onStartEdit}
       selected={selected}
       onSelectStart={onSelectStart}
@@ -1755,7 +1753,6 @@ function DayView({
   expanded,
   onToggle,
   dimBefore,
-  todayIndex,
   onStartEdit,
   selected,
   onSelectStart,
@@ -1769,7 +1766,6 @@ function DayView({
   expanded: boolean
   onToggle: () => void
   dimBefore: number | null
-  todayIndex: number
   onStartEdit: () => void
   selected: boolean
   onSelectStart: (shift: boolean, x: number, y: number) => void
@@ -1890,15 +1886,6 @@ function DayView({
                     <p className="mt-0.5 mb-1 whitespace-pre-line text-[12px] leading-snug text-muted-foreground/80">
                       {ev.details}
                     </p>
-                  ) : null}
-                  {day.dayIndex < todayIndex ? (
-                    <EventRating
-                      tripSlug={tripSlug}
-                      dayId={day.id}
-                      eventIndex={i}
-                      rating={ev.rating}
-                      note={ev.note}
-                    />
                   ) : null}
                 </div>
               ))}

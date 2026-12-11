@@ -53,6 +53,39 @@ _Brainstormed 2026-11-23, not built._ Tap-to-pay on the road becomes a draft exp
 
 **Decisions to keep the door open now:** the intake payload is source-agnostic, tokens are per user (not per workspace), and the active-trip filter is server-side. Everything after Stage 1 is a new source, not a redesign.
 
+## Code-first itinerary planner (discussed 2026-12-11)
+
+Build the non-AI planner first and keep it as a permanent option; add AI on top and measure what it adds.
+
+- **Code arranges, AI invents.** Code can't know what's good in a place. Content comes from the couple, their history (past trips, likes), or later a data provider (a new provider, its own decision).
+- **The itinerary is the one source.** Checker, budget, packing and to-dos are views computed from it.
+- **Each piece is a pure function**, so the AI can later call the same functions as tools instead of inventing its own schedule.
+- **Measuring the AI:** run the code planner on 2-3 real past trips, list what's still missing; that list is the AI's job.
+- **Flow (simplest case, one place):** search online -> answer the walk (days, idea, stay, activities) -> code builds a basic itinerary + basic budget + a box of draggable activities -> the extras below.
+- Parked side topic: don't compete with Google search; make capture from it effortless (paste a link, share from the phone).
+
+**Planning extras, in order:**
+1. **Checker / "what's still open":** nights with no stay (`stays.ts`), no getting there/back, free days, box ideas with no day, overloaded days. Early it's a to-plan list; later it catches mistakes. Only reliable fields: no time parsing, no reliance on the optional category; no weather (forecasts reach ~16 days).
+2. **Budget from the itinerary:** nights x price, activity costs, daily food x days x people; follows plan changes; what-ifs ("+2 nights = +EUR 380"). Numbers stay deterministic.
+3. **Auto-place from the box:** pace setting (slots per day), respects location, mixes categories, keeps travel/arrival/departure days light.
+4. **To-book list:** needs a "booked" flag on events (schema change).
+5. **Checklists from activities** (below).
+6. **Memory:** "last time you did X"; start from a past trip's shape. Place ratings could return here (DECISIONS 2026-12-11, ratings parked).
+
+**On the road (later):** today/tomorrow view, weather swap, missed things back to the box, plan vs actual.
+
+**Checklists from activities (decided):**
+- Lists are activities or occasions (Surfing, Hiking, Nice dinner, Week away), not trip types; a trip is a mix.
+- Ask, don't guess: "what are you doing on this trip?" with the couple's own lists as options. Guessing from event text is a later AI test.
+- Pick from inside the trip (walk or packing import, several at once); `/checklists` stays the place to edit lists.
+- One template holds both kinds: pack items and to-dos (a `kind` column on `checklist_items`).
+- In the trip: pack items go to the packing tab, all to shared; to-dos become notes with reminders relative to the start date ("check the swell, 3 days before").
+- Merge by exact name; adding a list again adds only what's missing.
+- Saving back to a list is the couple's choice, never an automatic copy.
+- Skipped for now: quantities, fuzzy matching, a personal/shared mark per item.
+
+**Open:** which checker rules make the cut (what went wrong on a real trip?); whether notes are enough for to-dos or a real "before we go" list is needed later.
+
 ---
 
 _Parked (from the same brainstorm, not chosen yet): taste reconciliation / "where we overlap", silent voting on dreams, cross-trip fair-split intelligence, couple compatibility matchmaking._

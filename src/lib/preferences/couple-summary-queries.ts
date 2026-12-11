@@ -8,27 +8,7 @@ import {
 import { expenseCategoryToLearned } from "@/lib/ai/discovery-types"
 import { parseEvents } from "@/lib/trips/itinerary-types"
 
-/** Rated places on one trip (strong signal). */
-async function gatherTripRatingSignals(
-  tripId: string,
-  category: LearnedCategory,
-): Promise<TasteSignal[]> {
-  const supabase = await createClient()
-  const { data } = await supabase
-    .from("event_ratings")
-    .select("event_text, rating, note")
-    .eq("trip_id", tripId)
-    .eq("category", category)
-    .order("created_at", { ascending: true })
-  return (data ?? []).map((r) => ({
-    text: r.event_text as string,
-    kind: "rated" as const,
-    rating: r.rating as number,
-    note: (r.note as string | null) ?? undefined,
-  }))
-}
-
-/** Un-rated itinerary events on one trip (weak "we did this" signal). */
+/** Itinerary events on one trip ("we did this" signal). */
 async function gatherTripPlannedSignals(
   tripId: string,
   category: LearnedCategory,
@@ -41,7 +21,6 @@ async function gatherTripPlannedSignals(
   const signals: TasteSignal[] = []
   for (const row of data ?? []) {
     for (const e of parseEvents((row as { events: unknown }).events)) {
-      if (e.rating !== undefined) continue
       if (inferRatingCategory(e.text) !== category) continue
       signals.push({ text: e.text, kind: "planned" })
     }
@@ -89,16 +68,15 @@ async function gatherTripSpentSignals(
   }))
 }
 
-/** The full corpus for one trip + category: rated + planned + wanted + used. */
+/** The full corpus for one trip + category: planned + wanted + used. */
 export async function gatherTripTasteSignals(
   tripId: string,
   category: LearnedCategory,
 ): Promise<TasteSignal[]> {
-  const [rated, planned, wanted, used] = await Promise.all([
-    gatherTripRatingSignals(tripId, category),
+  const [planned, wanted, used] = await Promise.all([
     gatherTripPlannedSignals(tripId, category),
     gatherTripWantedSignals(tripId, category),
     gatherTripSpentSignals(tripId, category),
   ])
-  return [...rated, ...planned, ...wanted, ...used]
+  return [...planned, ...wanted, ...used]
 }

@@ -35,11 +35,7 @@ const HEADING: Record<LearnedCategory, string> = {
 }
 
 function signalToLine(s: TasteSignal): string {
-  if (s.kind === "rated") {
-    const note = s.note ? ` · ${s.note}` : ""
-    return `- ${s.text} · rated ${s.rating}/5${note}`
-  }
-  if (s.kind === "planned") return `- ${s.text} · planned (not rated)`
+  if (s.kind === "planned") return `- ${s.text} · planned`
   if (s.kind === "used") return `- ${s.text} · booked & paid on a trip (real)`
   return `- ${s.text} · wanted`
 }
@@ -70,19 +66,18 @@ function tripPrompt(input: SummarizeTripInput): string {
   return (
     `A couple finished a trip: ${input.tripName}.\n` +
     `Counted facts: ${input.facts}\n\n` +
-    `What they rated, planned, wanted and paid for:\n\n` +
+    `What they planned, wanted and paid for:\n\n` +
     `${signalsBlock(input.signals)}\n\n` +
     `${current}\n\n` +
     `${likeNamesBlock(input.likeNames)}\n\n` +
     `Write 2 to 4 short markdown bullets on what this trip teaches about the ` +
     `couple as travellers: their taste, their pace, how they like to stay and ` +
     `get around, and anything worth doing differently. Don't repeat the facts ` +
-    `as numbers; interpret them. Weight ratings and real bookings above plans ` +
-    `and wishes. Also list every thing they did on this trip as a like: ` +
-    `anything planned, booked or rated (the trip is over, so a plan was ` +
-    `done). A rating judges the place, not the thing: a low-rated surf spot ` +
-    `still means they surf, so name the generic thing. Leave out only what ` +
-    `was wanted and never done. Return the record_trip_learning tool.`
+    `as numbers; interpret them. Weight real bookings above plans and ` +
+    `wishes. Also list every thing they did on this trip as a like: ` +
+    `anything planned or booked (the trip is over, so a plan was done). ` +
+    `Name the generic thing (surfing, not one surf spot). Leave out only ` +
+    `what was wanted and never done. Return the record_trip_learning tool.`
   )
 }
 

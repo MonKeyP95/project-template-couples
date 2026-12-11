@@ -18,11 +18,9 @@ export interface CoupleFacts {
   typicalSpendPerDayCents: number | null
   typicalStayPerNightCents: number | null
   currency: string
-  topRated: string[]
 }
 
 const MAX_PLACES = 15
-const MAX_LOVED = 10
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sept", "Oct", "Nov", "Dec"]
 
 /** Counts names case-insensitively, once per trip, keeping the first spelling. */
@@ -69,7 +67,6 @@ export function coupleFacts(trips: TripFacts[], currency: string): CoupleFacts {
     typicalSpendPerDayCents: median(present(trips.map((t) => t.spendPerDayCents))),
     typicalStayPerNightCents: median(present(trips.map((t) => t.stayPerNightCents))),
     currency,
-    topRated: trips.flatMap((t) => t.topRated).slice(0, MAX_LOVED),
   }
 }
 
@@ -92,7 +89,6 @@ export function coupleFactsMd(f: CoupleFacts): string {
   if (f.typicalSpendPerDayCents !== null) spend.push(`${money(f.typicalSpendPerDayCents, f.currency)}/day`)
   if (f.typicalStayPerNightCents !== null) spend.push(`stay ${money(f.typicalStayPerNightCents, f.currency)}/night`)
   if (spend.length) lines.push(`- Typical spend: ${spend.join(", ")}`)
-  if (f.topRated.length) lines.push(`- Loved: ${f.topRated.join(", ")}`)
   return lines.join("\n")
 }
 
