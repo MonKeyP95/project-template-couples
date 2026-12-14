@@ -84,7 +84,19 @@ Build the non-AI planner first and keep it as a permanent option; add AI on top 
 - Saving back to a list is the couple's choice, never an automatic copy.
 - Skipped for now: quantities, fuzzy matching, a personal/shared mark per item.
 
-**Open:** which checker rules make the cut (what went wrong on a real trip?); whether notes are enough for to-dos or a real "before we go" list is needed later.
+**Checker design (settled 2026-12-14, not built).** Terms in `GLOSSARY.md`.
+- One pure function, no AI, computed on render; no storage, no migration.
+- A "Still open" list at the top of the Itinerary tab; hidden entirely when nothing is open (no "all set" line).
+- Runs on dated trips and dreams (by day number); on a running trip only from today on (`planFloor`).
+- v1 rules, in this order:
+  1. **Night with no stay.** A night is every day but the last. A stay is an Accommodation-tagged event (`stayFor`); an untagged stay counts as missing and the line says "no stay tagged". Consecutive nights group into one line per place, never across places.
+  2. **In Our plans, not on a day.** One line per place, plus one for trip-wide plans.
+- Lines name a place only on a trip with 2+ places (DECISIONS 2026-11-20).
+- Not flagged: free days (a valid choice) and trip-wide days (no place = trip-wide, not unknown).
+- Later rounds: "getting there / back" and "overloaded day" each need a definition first.
+- Same slice: code still calls `location_id = null` a "travel day" (`itinerary-types.ts`, `actions.ts`, the location-delete confirm in `itinerary-tab.tsx`); rename to trip-wide.
+
+**Open:** whether notes are enough for to-dos or a real "before we go" list is needed later.
 
 ---
 
