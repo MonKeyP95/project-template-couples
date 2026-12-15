@@ -96,6 +96,27 @@ Build the non-AI planner first and keep it as a permanent option; add AI on top 
 - Later rounds: "getting there / back" and "overloaded day" each need a definition first.
 - Same slice: code still calls `location_id = null` a "travel day" (`itinerary-types.ts`, `actions.ts`, the location-delete confirm in `itinerary-tab.tsx`); rename to trip-wide.
 
+**Budget from the itinerary design (settled 2026-12-15, not built).** Terms in `GLOSSARY.md` (Budget section).
+- The itinerary owns *how many*, budget lines own *how much each*. Events stay price-free (no per-event budget line; DECISIONS 2026-11-08 stands).
+- Planning mode only for v1; on the road shows the same numbers, nothing new built. Dated trips and dreams alike (counts come from days, never dates).
+- **Lines follow the plan.** A daily line stores a per-unit price; its total = price x the itinerary's count, computed on render by one pure function. Once and "x N" lines stay fixed. Accommodation daily lines count nights; other daily lines count days. Place lines count that place's days; trip-wide lines count the whole trip.
+- **Nights by the Night definition:** a place's nights = its days, minus one only for the place holding the trip's last day. Fixes today's drafter, which takes "days - 1" at every place (Ubud days 1-5, Gili 6-8: Ubud has 5 nights, the drafter says 4).
+- **Price each:** a line's price is for the whole group by default (how the couple pays); a line marked "price each" multiplies by the trip's travellers (`trip_members`, not workspace members). Who paid is the ledger's business, not the budget's.
+- **No price yet**, at the top of the Budget tab (not in the checker): a place with nights but no Accommodation line; a trip with days but no Dining out line; a line marked "no reliable price". Transport waits for the checker's "getting there / back" definition.
+- Cost per place: the existing by-place view, now fed by live totals.
+- The planned total is never touched (DECISIONS 2026-11-05); the allocated bar shows the gap.
+- A paid line that grows keeps its paid part and shows the rest unpaid (5 paid nights, +1 night = EUR 80 still to pay).
+- Lines saved before this keep their frozen total until the next save through Edit budget writes per-unit prices. No data migration.
+- Schema: a nullable per-unit price column and a "price each" flag on budget lines (DECISIONS 2026-12-15).
+- Later rounds: what-if preview ("+2 nights = +EUR 380"); prices from past trips (code, from real expenses). After that: cost per day / per traveller, dream price tag on Home, save-up target.
+
+**Our plans stay after a drop (settled 2026-12-15, not built; after budget from the itinerary).**
+- Our plans items stay in the box after being placed and can go on any number of days (surf on days 1, 2, 3); the box shows where each is used ("Surf · day 1, 2, 3"). Today `suggestionSaved` deletes every dropped item.
+- AI suggestions still leave the box once placed: a specific pick, rarely repeated.
+- An item leaves only on Dismiss.
+- The checker's rule 2 becomes "in Our plans, on no day yet".
+- Dropping never touches the budget; a repeated paid activity is a "x N" line the couple adds.
+
 **Open:** whether notes are enough for to-dos or a real "before we go" list is needed later.
 
 ---
