@@ -2,7 +2,11 @@
 
 ## Current Phase
 
-**Next up: the code-first itinerary planner, starting with the itinerary checker (planning mode).** Discussion summary in `docs/IDEAS.md` ("Code-first itinerary planner"). Order: checker -> budget from itinerary -> auto-place from the box -> to-book list -> checklists from activities; then on-the-road. Noted 2026-12-11.
+**Next up: the code-first itinerary planner, starting with the itinerary checker (planning mode).** Discussion summary in `docs/IDEAS.md` ("Code-first itinerary planner"). Order: checker -> budget from itinerary -> Our plans stay after a drop -> auto-place from the box -> to-book list -> checklists from activities; then on-the-road. Noted 2026-12-11.
+
+**Budget from the itinerary: design settled 2026-12-15, not started.** Daily lines keep a per-unit price and follow the itinerary's counts; nights by the Night definition (fixes the drafter's multi-place under-count); "price each" x travellers; "No price yet" at the top of the Budget tab. Needs a migration (per-unit price + price-each flag). Design in `docs/IDEAS.md`, DECISIONS 2026-12-15.
+
+**Our plans stay after a drop: design settled 2026-12-15, not started (after the budget slice).** Own items stay in the box and can be placed on many days; AI suggestions still leave once placed; the checker flags only items on no day. Design in `docs/IDEAS.md`.
 
 **Ratings parked: implemented 2026-12-11 on `feat/park-ratings`; lint + `tsc` clean; Vercel build passes; verified in-app 2026-12-11; merged #196; no migration.** Rating UI, `rateEvent`, journal display and learning reads removed; data and save-path fields kept. Restore from git tag `ratings-parked`; see DECISIONS 2026-12-11. In-app checks:
   1. A past day in the itinerary tab shows no stars or rating box.
@@ -943,6 +947,8 @@
 **Phase 4 — Dream-Trip Pipeline + Edit Trip: shipped 2026-05-28.** Dreams and trips live in one `trips` table distinguished by whether dates are set. `/home` is a real query (Hero / Trips / Dreams / Past bands). `+ new trip` form has a "this is a dream" toggle with a free-text `When?` field. `/trips/[slug]` renders a dream variant when dates are NULL. `/trips/[slug]/edit` lets a workspace member rename, edit, promote/demote, or delete a trip. Six slices, eight commits.
 
 ## Open — pick up later
+
+**Learn from the most relevant trips, not just the newest (future build, not started).** Today home ideas read the newest 5 finished trips' summaries (`RECENT_TRIP_SUMMARIES` in `src/lib/ai/home-idea-context.ts`). Once there are many trips, "newest" stops being the best pick: choose the past trips most like the one being planned. Think of it as a checklist match: each trip carries plain facts (activities like surf/hiking, country, coast vs city, length, budget level), and the app pulls the trips that share the most. A surf trip gets the other surf trips' data; an Italy city trip gets no surf suggestions. The activity answers from "Checklists from activities" ("what are you doing on this trip?") can be the tags, so no second labelling system. **Code first, AI only if a real gap shows** (user 2026-12-15: likely not needed). Possibly add one short "summary of all our trips" as a steady background. Build only when there are enough trips for "most alike" to differ from "newest". Open: which facts count and how they're weighed.
 
 **Discuss after the home layout: floating dreams (idea, 2026-11-24).** Use the empty space between the hero card and the dreams row: dreams float there, and hovering one enlarges it and shows more details. Open questions: what details (fuzzy when, length, budget saved), and what replaces hover on a phone (tap?).
 

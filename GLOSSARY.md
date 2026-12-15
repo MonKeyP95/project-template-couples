@@ -17,12 +17,34 @@ The AI that drafts itinerary content the couple has not supplied.
 _Avoid_: planner, generator
 
 **Our plans**:
-Things the couple said they will do on a trip but has not put on a day yet.
+Things the couple wants to do on a trip. Each can go on any number of days and stays until the couple removes it.
 _Avoid_: ideas box, box of ideas, suggestions
 
 **Checker**:
 The planner piece that lists what is still open in an itinerary.
 _Avoid_: validator, linter
+
+**Traveller**:
+A person going on a given trip. Not every member of the workspace travels on every trip.
+_Avoid_: member (for who is on the trip), people
+
+## Budget
+
+**Planned total**:
+The couple's own figure for what the trip should cost. Nothing but the couple changes it.
+_Avoid_: budget (alone), sum of lines
+
+**Budget line**:
+One expected cost on a trip, priced once, per day, per night, or a number of times.
+_Avoid_: item, budget item
+
+**Price each**:
+A budget line price that counts once per traveller. Without it, a price is for the whole group, however it is paid.
+_Avoid_: per person, per couple
+
+**No price yet**:
+A part of the plan the budget has no line for: nights at a place with no stay line, days with no food line, or a line whose price is unknown.
+_Avoid_: missing line, gap
 
 ## Days
 
