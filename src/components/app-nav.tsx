@@ -1,6 +1,6 @@
 import type { ReactNode } from "react"
 import Link from "next/link"
-import { LogOut } from "lucide-react"
+import { LogOut, UserRound } from "lucide-react"
 
 import { Chevron, Coord, Label } from "@/components/together"
 import { ThemeToggle } from "@/components/theme-toggle"
@@ -14,7 +14,7 @@ export type NavKey = "home" | "on-the-road" | "checklists" | "trip" | "manual" |
 /**
  * Left-to-right order for the mobile menu pill: trip things only. Excludes
  * `checklists` (desktop-only: mobile consumes them via packing's Import items),
- * `profile` (an icon on Home) and `manual` (linked from Profile).
+ * `profile` (`ProfileLink`, in every phone header) and `manual` (linked from Profile).
  */
 const MOBILE_NAV_ORDER: NavKey[] = ["home", "trip", "on-the-road"]
 
@@ -30,6 +30,15 @@ export function SignOutButton({ className }: { className?: string }) {
         <LogOut className="size-4" strokeWidth={1.75} />
       </button>
     </form>
+  )
+}
+
+/** The phone's way to Profile: the bottom pill holds trip things only. */
+export function ProfileLink({ className }: { className?: string }) {
+  return (
+    <Link href="/profile" aria-label="Profile" className={className}>
+      <UserRound className="size-4" strokeWidth={1.75} />
+    </Link>
   )
 }
 
@@ -171,6 +180,7 @@ export function MobileHeaderNav({
     <>
       <div className={cn("flex items-center justify-center gap-3 lg:hidden", className)}>
         {center}
+        <ProfileLink className="flex items-center text-muted-foreground hover:text-foreground" />
         <SignOutButton className="flex items-center text-muted-foreground hover:text-foreground" />
       </div>
       <MobileNavPill destinations={destinations} current={current} />
