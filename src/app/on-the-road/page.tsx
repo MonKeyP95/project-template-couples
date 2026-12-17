@@ -6,6 +6,7 @@ import { getTheme } from "@/lib/theme"
 import {
   LeftRail,
   MobileNavPill,
+  ProfileLink,
   SignOutButton,
   buildNavDestinations,
 } from "@/components/app-nav"
@@ -196,7 +197,10 @@ export default async function OnTheRoadPage() {
               </span>
             ))}
           </div>
-          <SignOutButton className="flex items-center text-muted-foreground hover:text-foreground lg:hidden" />
+          <div className="flex items-center gap-3 lg:hidden">
+            <ProfileLink className="flex items-center text-muted-foreground hover:text-foreground" />
+            <SignOutButton className="flex items-center text-muted-foreground hover:text-foreground" />
+          </div>
         </div>
         <RoadHeaderLine
           place={place}
