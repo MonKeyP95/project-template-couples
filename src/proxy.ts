@@ -6,6 +6,8 @@ const PUBLIC_ROUTES: ReadonlyArray<string> = [
   "/signin",
   "/signup",
   "/api/signout",
+  // MacroDroid has no session; the bearer token is checked in the route.
+  "/api/payments",
 ]
 const PUBLIC_ROUTE_PREFIXES: ReadonlyArray<string> = ["/join/", "/t/"]
 
