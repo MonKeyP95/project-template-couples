@@ -15,9 +15,13 @@ import { LearnedBox } from "./learned-box"
 import { EnsureTripSummaries } from "@/components/ensure-trip-summaries"
 import { HistoryBox } from "./history-box"
 import { BasicsBox } from "./basics-box"
+import { PhoneConnectBox } from "./phone-connect-box"
+import { getPaymentTokenCreatedAt } from "@/lib/payments/token-queries"
+import { PUBLIC_SITE_URL } from "@/lib/site-url"
 
-/** The couple profile: five boxes. One column on the phone; on desktop About,
- * Likes and Basics stack on the left, Learned then History on the right. */
+/** The couple profile: six boxes. One column on the phone; on desktop About,
+ * Likes, Basics and Connect your phone stack on the left, Learned then History
+ * on the right. */
 export default async function ProfilePage() {
   const supabase = await createClient()
   const { data: userData } = await supabase.auth.getUser()
@@ -27,6 +31,7 @@ export default async function ProfilePage() {
   if (!workspace) redirect("/home")
 
   const theme = await getTheme()
+  const tokenCreatedAt = await getPaymentTokenCreatedAt()
   const buckets = await listTripsForWorkspace(workspace.id)
   const hero = buckets.now[0] ?? buckets.upcoming[0] ?? null
   const navDestinations = buildNavDestinations({
@@ -56,6 +61,10 @@ export default async function ProfilePage() {
               <AboutBox workspace={workspace} />
               <LikesBox workspaceId={workspace.id} />
               <BasicsBox workspace={workspace} />
+              <PhoneConnectBox
+                intakeUrl={`${PUBLIC_SITE_URL}/api/payments`}
+                createdAt={tokenCreatedAt}
+              />
             </div>
             <div className="flex flex-col gap-5">
               <LearnedBox workspace={workspace} />

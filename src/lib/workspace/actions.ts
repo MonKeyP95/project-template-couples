@@ -6,17 +6,13 @@ import { revalidatePath } from "next/cache"
 import { cookies } from "next/headers"
 
 import { createClient } from "@/lib/supabase/server"
+import { PUBLIC_SITE_URL } from "@/lib/site-url"
 import { currencyOptions } from "@/lib/fx/currency-list"
 import {
   ACTIVE_WORKSPACE_COOKIE,
   ACTIVE_WORKSPACE_COOKIE_MAX_AGE,
   resolveActiveMembership,
 } from "@/lib/workspace/active"
-
-/** Invite links leave this machine, so they always point at the deployed app —
- * never at whatever origin generated them. Local dev and prod share one Supabase
- * project, so a token minted locally is valid there. */
-const PUBLIC_SITE_URL = "https://project-template-couples.vercel.app"
 
 export interface InviteResult {
   url?: string
