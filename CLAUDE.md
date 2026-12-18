@@ -36,6 +36,7 @@ Read the relevant one before making non-trivial design or scope decisions. Don't
 - `docs/PLAN.md` — phases; **1–5 shipped, 6 (integrations) optional and unstarted**
 - `docs/DESIGN.md` — warm/calm visual language, mobile-first
 - `docs/TECH.md` — stack, what's in MVP vs. added later
+- `docs/ONTOLOGY.md` — the domain map: travellers, trips, places, mindset, and the tables behind them
 - `docs/DECISIONS.md` — non-obvious choices and why. Append a row when you make one.
 - `docs/TODO.md` — running task list. Update after completing a task.
 
