@@ -39,7 +39,19 @@ export interface LogExpenseRowProps {
    * `categories` falls back to the default. */
   initialCategory?: string
   initialLocationId?: string | null
+  /** Seeds the fields, used when adding a payment from the phone. */
+  prefill?: ExpensePrefill
+  /** Called with the new expense's id after a successful save. */
+  onLogged?: (expenseId: string) => void
   className?: string
+}
+
+export interface ExpensePrefill {
+  title: string
+  amount: string
+  currency: string | null
+  paidBy: string
+  dayDate: string
 }
 
 export function LogExpenseRow({
@@ -53,6 +65,8 @@ export function LogExpenseRow({
   onClose,
   initialCategory,
   initialLocationId = null,
+  prefill,
+  onLogged,
   className = "bg-card px-5 py-4",
 }: LogExpenseRowProps) {
   const { entryCurrency: tripCurrency } = useCurrency()
@@ -63,16 +77,18 @@ export function LogExpenseRow({
     categories[0]?.name ??
     ""
 
-  const [title, setTitle] = React.useState("")
-  const [amount, setAmount] = React.useState("")
+  const [title, setTitle] = React.useState(prefill?.title ?? "")
+  const [amount, setAmount] = React.useState(prefill?.amount ?? "")
   const [category, setCategory] = React.useState<string>(defaultCategory)
-  const [paidBy, setPaidBy] = React.useState<string>(currentPersonId)
-  const [dayDate, setDayDate] = React.useState<string | null>(initialDay)
+  const [paidBy, setPaidBy] = React.useState<string>(prefill?.paidBy ?? currentPersonId)
+  const [dayDate, setDayDate] = React.useState<string | null>(prefill?.dayDate ?? initialDay)
   const [locationId, setLocationId] = React.useState<string | null>(
     initialLocationId,
   )
   const [expenseCurrency, setExpenseCurrency] = React.useState(
-    locations.find((l) => l.id === initialLocationId)?.currency ?? tripCurrency,
+    prefill?.currency ??
+      locations.find((l) => l.id === initialLocationId)?.currency ??
+      tripCurrency,
   )
 
   /** Picking a location re-prefills the currency from it -- that is the whole
@@ -170,6 +186,7 @@ export function LogExpenseRow({
       }
       titleRef.current?.focus()
       onSaved?.()
+      onLogged?.(firstExpenseId!)
     })
   }
 

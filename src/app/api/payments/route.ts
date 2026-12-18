@@ -8,6 +8,8 @@ interface PaymentBody {
   text: string
   /** The phone's clock: MacroDroid's "Date and Time", "yyyy-MM-dd HH:mm:ss". */
   when: string
+  /** MacroDroid's {not_id}: the same on every re-post of one notification. */
+  id?: string
 }
 
 const WHEN = /^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2})(:\d{2})?$/
@@ -50,6 +52,11 @@ function parseJson(raw: string): unknown {
   }
 }
 
+/** Empty, or MacroDroid's token sent unfilled, means the phone gave no id. */
+function notifId(id: string | undefined): string | null {
+  return id && id !== "{not_id}" ? id : null
+}
+
 async function capture(
   supabase: SupabaseClient,
   auth: string | null,
@@ -73,6 +80,7 @@ async function capture(
     p_amount_cents: parsed?.amountCents ?? null,
     p_currency: parsed?.currency ?? null,
     p_merchant: parsed?.merchant ?? null,
+    p_notif_id: notifId(body.id),
   })
   if (error) return Response.json({ result: "error", message: error.message }, { status: 500 })
 
