@@ -35,7 +35,9 @@ import { PlannedRoom, SavedFigure, SpentFigure } from "./budget-figures"
 import { Ledger } from "./budget-ledger"
 import { LogExpenseRow } from "./log-expense-row"
 import type { MemberToneEntry } from "./packing-tab"
+import { PaymentInbox } from "./payment-inbox"
 import { SettleUpButtons } from "./settle-up-card"
+import type { PaymentItem } from "@/lib/payments/inbox-types"
 
 export interface BudgetTabProps {
   tripId: string
@@ -64,6 +66,7 @@ export interface BudgetTabProps {
   receipts: Receipt[]
   /** Server render time, for the receipt pile. */
   nowMs: number
+  payments: PaymentItem[]
 }
 
 export function BudgetTab({
@@ -92,6 +95,7 @@ export function BudgetTab({
   currentPersonId,
   receipts,
   nowMs,
+  payments,
 }: BudgetTabProps) {
   const { currency } = useCurrency()
   const totalCents = summary.expenseTotalCents
@@ -230,6 +234,17 @@ export function BudgetTab({
         }
         drafter={drafter}
         renderPanel={renderPanel}
+      />
+
+      <PaymentInbox
+        items={payments}
+        tripId={tripId}
+        tripSlug={tripSlug}
+        members={members}
+        locations={locations}
+        itineraryDays={itineraryDays}
+        categories={expenseCategories}
+        currentPersonId={currentPersonId}
       />
 
       {/* Headline: spent against the budget */}

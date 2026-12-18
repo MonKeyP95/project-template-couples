@@ -26,6 +26,7 @@ import {
   getTripExpenseCategories,
 } from "@/lib/trips/expense-queries"
 import { getTripDocuments, getTripReceipts, receiptClockMs } from "@/lib/trips/receipt-queries"
+import { getPaymentInbox } from "@/lib/payments/inbox-queries"
 import { DocumentsSection } from "@/components/documents/documents-section"
 import { getTripSavings } from "@/lib/trips/savings-queries"
 import { getTripBudgetMoves } from "@/lib/trips/budget-move-queries"
@@ -199,7 +200,7 @@ export default async function TripPage({
   // level and share the result with the active tab below.
   const showItinerary = wants("itinerary")
   const isDream = header.startDate === null
-  const [itineraryDays, locations, notes, packingItems, packingCategories, expenses, expenseCategories, savings, budgetMoves, budgetItems, receipts, documents, unplacedDays, suggestions] =
+  const [itineraryDays, locations, notes, packingItems, packingCategories, expenses, expenseCategories, savings, budgetMoves, budgetItems, receipts, documents, unplacedDays, suggestions, payments] =
     await Promise.all([
       // Days, notes and documents load on every tab: the right-rail cards show them.
       getItineraryDays(header.id),
@@ -220,6 +221,7 @@ export default async function TripPage({
       getTripDocuments(header.id),
       showItinerary ? getUnplacedDays(header.id) : Promise.resolve([]),
       showItinerary ? getTripSuggestions(header.id) : Promise.resolve([]),
+      wants("budget") ? getPaymentInbox(header.id) : Promise.resolve([]),
     ])
 
   const budgetSummary = summarizeBudget(expenses, memberIds)
@@ -346,6 +348,7 @@ export default async function TripPage({
       currentPersonId={workspace.myPersonId ?? ""}
       receipts={receipts}
       nowMs={receiptClockMs()}
+      payments={payments}
     />
   )
   const documentsSection = (
