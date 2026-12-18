@@ -5,19 +5,15 @@ import { hashToken } from "@/lib/payments/hash-token"
 interface PaymentBody {
   title: string
   text: string
-  local_date: string
-  /** The phone's clock, "HH:mm". Optional. */
-  local_time?: string
+  /** The phone's clock: MacroDroid's "Date and Time", "yyyy-MM-dd HH:mm:ss". */
+  when: string
 }
+
+const WHEN = /^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2})(:\d{2})?$/
 
 function isPaymentBody(body: unknown): body is PaymentBody {
   const b = body as PaymentBody | null
-  return (
-    typeof b?.title === "string" &&
-    typeof b.text === "string" &&
-    /^\d{4}-\d{2}-\d{2}$/.test(b.local_date) &&
-    (b.local_time === undefined || /^\d{1,2}:\d{2}$/.test(b.local_time))
-  )
+  return typeof b?.title === "string" && typeof b.text === "string" && WHEN.test(b.when)
 }
 
 /**
@@ -31,6 +27,7 @@ export async function POST(request: Request) {
 
   const body: unknown = await request.json().catch(() => null)
   if (!isPaymentBody(body)) return Response.json({ result: "bad_body" }, { status: 400 })
+  const when = body.when.match(WHEN)!
 
   const supabase = createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -41,8 +38,8 @@ export async function POST(request: Request) {
     p_source: "google_wallet",
     p_title: body.title,
     p_text: body.text,
-    p_local_date: body.local_date,
-    p_local_time: body.local_time ?? null,
+    p_local_date: when[1],
+    p_local_time: when[2],
   })
   if (error) return Response.json({ result: "error", message: error.message }, { status: 500 })
 
