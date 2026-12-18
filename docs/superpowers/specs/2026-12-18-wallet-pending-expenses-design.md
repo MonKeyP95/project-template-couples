@@ -90,9 +90,10 @@ the category empty and required; saving with a category approves it. x
 deletes the expense (the inbox row stays, so a later re-post is still a
 repeat).
 
-**Review box.** `PaymentInbox` stays, now only for payments that could not
-become expenses (unreadable amount, no FX rate). Its "add" flow is
-unchanged.
+**Review box.** `PaymentInbox` stays, now only for payments that did not
+become expenses: unreadable amount, no FX rate, and repeats (still tagged
+"duplicate", so a wrongly-marked real payment can be added by hand; repeats
+are marked, not dropped, per DECISIONS). Its "add" flow is unchanged.
 
 **Readers.** `Expense.category` becomes `string | null`; `tsc` lists every
 reader. Rule: anything that adds up money includes pending (breakdown shows
