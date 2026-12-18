@@ -46,6 +46,18 @@ _Avoid_: per person, per couple
 A part of the plan the budget has no line for: nights at a place with no stay line, days with no food line, or a line whose price is unknown.
 _Avoid_: missing line, gap
 
+**Payment**:
+What a phone sent about a purchase. Raw, not money yet; it becomes a pending expense or stays for review.
+_Avoid_: inbox item, transaction
+
+**Pending expense**:
+An expense with no category yet. It is real spend and counts everywhere money is added up; nothing learns from it until it is approved.
+_Avoid_: unapproved, to review, draft expense
+
+**Approve**:
+Choose a pending expense's category. The only way an expense stops being pending.
+_Avoid_: confirm (that is for exchange rates), accept
+
 ## Days
 
 **Travel day**:
