@@ -5,8 +5,9 @@ export interface ParsedPayment {
   merchant: string | null
 }
 
-/** Google Wallet's text: "DKK 50.00 with Lån & Spar Visa/Dankort ••0039". */
-const AMOUNT = /^([A-Z]{3}) ([\d.,]+) with /
+/** Google Wallet's text: "DKK 50.00 with Lån & Spar Visa/Dankort ••0039".
+ * The space after the currency is a non-breaking one (U+00A0); `\s` takes both. */
+const AMOUNT = /^([A-Z]{3})\s([\d.,]+)\swith /
 
 /** "1,250.00", "1250,00" and "12" all read as euros-and-cents style amounts:
  * a separator followed by exactly two final digits is the decimal mark. */
