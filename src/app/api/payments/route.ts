@@ -1,6 +1,7 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js"
 
 import { hashToken } from "@/lib/payments/hash-token"
+import { parseWalletNotification } from "@/lib/payments/parse-wallet"
 
 interface PaymentBody {
   title: string
@@ -60,6 +61,7 @@ async function capture(
   const body = parseJson(raw)
   if (!isPaymentBody(body)) return Response.json({ result: "bad_body" }, { status: 400 })
   const when = body.when.match(WHEN)!
+  const parsed = parseWalletNotification(body.title, body.text)
 
   const { data, error } = await supabase.rpc("capture_payment", {
     p_token_hash: hashToken(token),
@@ -68,6 +70,9 @@ async function capture(
     p_text: body.text,
     p_local_date: when[1],
     p_local_time: when[2],
+    p_amount_cents: parsed?.amountCents ?? null,
+    p_currency: parsed?.currency ?? null,
+    p_merchant: parsed?.merchant ?? null,
   })
   if (error) return Response.json({ result: "error", message: error.message }, { status: 500 })
 
